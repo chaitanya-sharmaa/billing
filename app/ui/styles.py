@@ -73,8 +73,8 @@ QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{
     background-color: #ffffff;
     border: 1.5px solid #cbd5e1;
     border-radius: 6px;
-    padding: 6px 9px;
-    min-height: 22px;
+    padding: 5px 9px;
+    min-height: 26px;
 }}
 
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{

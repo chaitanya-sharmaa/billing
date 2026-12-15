@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
@@ -37,6 +38,14 @@ def _dspin(max_val: float = 9_999_999.0, decimals: int = 2) -> QDoubleSpinBox:
     s.setRange(0.0, max_val)
     s.setDecimals(decimals)
     return s
+
+
+def _wrap_scroll(widget: QWidget) -> QScrollArea:
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setWidget(widget)
+    return scroll
 
 
 class PresetsTab(QWidget):
@@ -136,7 +145,7 @@ class PresetsTab(QWidget):
         btn_save.clicked.connect(self._save_vehicle)
         form_wrap.addWidget(btn_save, alignment=Qt.AlignmentFlag.AlignRight)
 
-        lay.addWidget(card, stretch=2)
+        lay.addWidget(_wrap_scroll(card), stretch=2)
         return page
 
     # ==============================================================
@@ -197,7 +206,7 @@ class PresetsTab(QWidget):
         btn_save.clicked.connect(self._save_client)
         form_wrap.addWidget(btn_save, alignment=Qt.AlignmentFlag.AlignRight)
 
-        lay.addWidget(card, stretch=2)
+        lay.addWidget(_wrap_scroll(card), stretch=2)
         return page
 
     # ==============================================================
@@ -251,7 +260,7 @@ class PresetsTab(QWidget):
         btn_save.setObjectName("primaryBtn")
         btn_save.clicked.connect(self._save_company)
         form_wrap.addWidget(btn_save, alignment=Qt.AlignmentFlag.AlignRight)
-        lay.addWidget(card, stretch=2)
+        lay.addWidget(_wrap_scroll(card), stretch=2)
 
         # Signature / Stamp side card
         sig_card = QFrame()
@@ -303,7 +312,7 @@ class PresetsTab(QWidget):
         sig_lay.addLayout(sbtns)
         sig_lay.addStretch()
 
-        lay.addWidget(sig_card, stretch=1)
+        lay.addWidget(_wrap_scroll(sig_card), stretch=1)
         return page
 
     # ==============================================================
