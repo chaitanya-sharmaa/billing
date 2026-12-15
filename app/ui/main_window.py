@@ -8,9 +8,10 @@ import re
 from pathlib import Path
 from typing import List, Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QApplication,
     QComboBox,
     QFileDialog,
     QFrame,
@@ -47,7 +48,9 @@ from app.pdf_printer import (
 )
 from app.ui.bill_tab import BillEditorTab
 from app.ui.history_tab import HistoryTab
+from app.ui.i18n import UI_TEXT
 from app.ui.presets_tab import PresetsTab
+from app.ui.styles import build_stylesheet
 from app.ui.summary_tab import SummarySheetTab
 
 
@@ -59,7 +62,15 @@ class MainWindow(QMainWindow):
         self.db = db
         self.current_record: MonthlyRecord = MonthlyRecord()
         self._dirty = False
+        self._suppress_autoload = False
+        self._lang = "en"
+        self._font_size = 15
         self._vehicles: List[VehiclePreset] = []
+
+        self._autosave_timer = QTimer(self)
+        self._autosave_timer.setSingleShot(True)
+        self._autosave_timer.setInterval(1200)
+        self._autosave_timer.timeout.connect(self._auto_save_now)
 
         self.setWindowTitle("Sai Yatra Cargo Service Billing")
         self.setMinimumSize(800, 560)
@@ -85,18 +96,17 @@ class MainWindow(QMainWindow):
 
         row1 = QHBoxLayout()
         row1.setSpacing(8)
-        brand = QLabel("Sai Yatra Cargo Service Billing")
-        brand.setStyleSheet("font-size: 15px; font-weight: 800; color: #1d4ed8;")
-        row1.addWidget(brand)
+        self.lbl_brand = QLabel("Sai Yatra Cargo Service Billing")
+        self.lbl_brand.setStyleSheet("font-size: 15px; font-weight: 800; color: #1d4ed8;")
+        row1.addWidget(self.lbl_brand)
         row1.addStretch()
 
-        self.btn_save = QPushButton("Save (Ctrl+S)")
-        self.btn_save.setObjectName("successBtn")
-        self.btn_save.clicked.connect(self._save_current_record)
-        row1.addWidget(self.btn_save)
+        self.lbl_save_status = QLabel("✓ Auto-Saved")
+        self.lbl_save_status.setObjectName("savedBadge")
+        row1.addWidget(self.lbl_save_status)
 
         # Print Preview dropdown button
-        self.btn_preview = QPushButton("Print Preview ▾")
+        self.btn_preview = QPushButton("See Preview ▾")
         self.btn_preview.setObjectName("primaryBtn")
         preview_menu = QMenu(self)
         act_prev_both = QAction("Both Pages (Monthly Bill + Summary Sheet)", self)
@@ -112,7 +122,8 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.btn_preview)
 
         # Direct Print dropdown
-        self.btn_print = QPushButton("Print ▾")
+        self.btn_print = QPushButton("Print Now ▾")
+        self.btn_print.setObjectName("successBtn")
         print_menu = QMenu(self)
         act_pr_both = QAction("Print Both Pages (Bill + Summary Sheet)", self)
         act_pr_both.triggered.connect(lambda: self._print_current("both"))
@@ -127,7 +138,7 @@ class MainWindow(QMainWindow):
         row1.addWidget(self.btn_print)
 
         # Export dropdown (PDF / Excel)
-        self.btn_export = QPushButton("Export ▾")
+        self.btn_export = QPushButton("PDF / Excel ▾")
         export_menu = QMenu(self)
         act_pdf_both = QAction("Save PDF — Both Pages (Bill + Summary Sheet)", self)
         act_pdf_both.triggered.connect(lambda: self._export_current_pdf("both"))
@@ -144,25 +155,48 @@ class MainWindow(QMainWindow):
         export_menu.addAction(act_xlsx)
         self.btn_export.setMenu(export_menu)
         row1.addWidget(self.btn_export)
+
+        # Font size A- / A+ and Hindi / English toggle
+        self.btn_font_dec = QPushButton("A-")
+        self.btn_font_dec.setToolTip("Smaller text")
+        self.btn_font_dec.setFixedWidth(40)
+        self.btn_font_dec.clicked.connect(lambda: self._adjust_font(-1))
+        row1.addWidget(self.btn_font_dec)
+
+        self.btn_font_inc = QPushButton("A+")
+        self.btn_font_inc.setToolTip("Larger text")
+        self.btn_font_inc.setFixedWidth(42)
+        self.btn_font_inc.clicked.connect(lambda: self._adjust_font(1))
+        row1.addWidget(self.btn_font_inc)
+
+        self.btn_lang = QPushButton("हिंदी")
+        self.btn_lang.setToolTip("Switch app labels between English and Hindi")
+        self.btn_lang.clicked.connect(self._toggle_language)
+        row1.addWidget(self.btn_lang)
         top_outer.addLayout(row1)
 
         row2 = QHBoxLayout()
         row2.setSpacing(8)
-        row2.addWidget(QLabel("Vehicle:"))
+        self.lbl_veh = QLabel("Vehicle:")
+        row2.addWidget(self.lbl_veh)
         self.cmb_vehicle = QComboBox()
-        self.cmb_vehicle.setMinimumWidth(165)
+        self.cmb_vehicle.setMinimumWidth(175)
+        self.cmb_vehicle.currentIndexChanged.connect(self._on_selector_changed)
         row2.addWidget(self.cmb_vehicle)
 
-        row2.addWidget(QLabel("Month:"))
+        self.lbl_month = QLabel("Month:")
+        row2.addWidget(self.lbl_month)
         self.cmb_month = QComboBox()
         for m in range(1, 13):
             self.cmb_month.addItem(calendar.month_name[m], m)
         self.cmb_month.setCurrentIndex(dt.date.today().month - 1)
+        self.cmb_month.currentIndexChanged.connect(self._on_selector_changed)
         row2.addWidget(self.cmb_month)
 
         self.sp_year = QSpinBox()
         self.sp_year.setRange(2020, 2050)
         self.sp_year.setValue(dt.date.today().year)
+        self.sp_year.valueChanged.connect(self._on_selector_changed)
         row2.addWidget(self.sp_year)
 
         self.btn_load = QPushButton("Load / New Month")
@@ -201,6 +235,7 @@ class MainWindow(QMainWindow):
         # Connect signals
         self.summary_tab.summary_changed.connect(self._on_summary_totals_changed)
         self.summary_tab.data_modified.connect(self._mark_dirty)
+        self.summary_tab.request_next_step.connect(lambda: self.tabs.setCurrentWidget(self.bill_tab))
         self.bill_tab.data_modified.connect(self._on_bill_modified)
         self.bill_tab.request_next_bill_no.connect(self._assign_next_bill_no)
         self.bill_tab.request_sync_now.connect(self._force_sync_summary_to_bill)
@@ -224,16 +259,50 @@ class MainWindow(QMainWindow):
     # Loading & Presets
     # ==============================================================
     def _reload_vehicle_selector(self) -> None:
-        prev_id = self.cmb_vehicle.currentData()
-        self._vehicles = self.db.list_vehicles()
-        self.cmb_vehicle.clear()
-        sel_idx = 0
-        for idx, v in enumerate(self._vehicles):
-            self.cmb_vehicle.addItem(f"{v.vehicle_no}  ({v.location or '-'})", v.id)
-            if prev_id is not None and v.id == prev_id:
-                sel_idx = idx
-        if self._vehicles:
-            self.cmb_vehicle.setCurrentIndex(sel_idx)
+        self._suppress_autoload = True
+        try:
+            prev_id = self.cmb_vehicle.currentData()
+            self._vehicles = self.db.list_vehicles()
+            self.cmb_vehicle.clear()
+            sel_idx = 0
+            for idx, v in enumerate(self._vehicles):
+                self.cmb_vehicle.addItem(f"{v.vehicle_no}  ({v.location or '-'})", v.id)
+                if prev_id is not None and v.id == prev_id:
+                    sel_idx = idx
+            if self._vehicles:
+                self.cmb_vehicle.setCurrentIndex(sel_idx)
+        finally:
+            self._suppress_autoload = False
+
+    def _on_selector_changed(self) -> None:
+        if self._suppress_autoload:
+            return
+        self._load_or_create_for_selection()
+
+    def _adjust_font(self, delta: int) -> None:
+        self._font_size = max(12, min(20, self._font_size + delta))
+        app = QApplication.instance()
+        if app is not None:
+            app.setStyleSheet(build_stylesheet(self._font_size))
+
+    def _toggle_language(self) -> None:
+        self._lang = "hi" if self._lang == "en" else "en"
+        t = UI_TEXT[self._lang]
+        self.lbl_brand.setText(t["brand"])
+        self.lbl_veh.setText(t["vehicle"])
+        self.lbl_month.setText(t["month"])
+        self.btn_load.setText(t["load_month"])
+        self.btn_preview.setText(t["preview"])
+        self.btn_print.setText(t["print_now"])
+        self.btn_export.setText(t["export"])
+        self.btn_lang.setText(t["lang_btn"])
+        self.lbl_save_status.setText(t["saving"] if self._dirty else t["saved"])
+        self.tabs.setTabText(0, t["tab_summary"])
+        self.tabs.setTabText(1, t["tab_bill"])
+        self.tabs.setTabText(2, t["tab_history"])
+        self.tabs.setTabText(3, t["tab_settings"])
+        self.summary_tab.apply_language(self._lang)
+        self.bill_tab.apply_language(self._lang)
 
     def _on_presets_updated(self) -> None:
         self._reload_vehicle_selector()
@@ -249,20 +318,12 @@ class MainWindow(QMainWindow):
         self._create_new_record_from_selection(confirm_unsaved=False)
 
     def _confirm_discard_if_dirty(self) -> bool:
-        if not self._dirty:
-            return True
-        reply = QMessageBox.question(
-            self,
-            "Unsaved Changes",
-            "You have unsaved changes on the current bill. Save before switching?",
-            QMessageBox.StandardButton.Save
-            | QMessageBox.StandardButton.Discard
-            | QMessageBox.StandardButton.Cancel,
-        )
-        if reply == QMessageBox.StandardButton.Save:
+        """Auto-save any pending changes instead of interrupting with a popup."""
+        if self._autosave_timer.isActive():
+            self._autosave_timer.stop()
+        if self._dirty:
             self._save_current_record()
-            return True
-        return reply == QMessageBox.StandardButton.Discard
+        return True
 
     def _load_or_create_for_selection(self) -> None:
         if not self._confirm_discard_if_dirty():
@@ -339,22 +400,28 @@ class MainWindow(QMainWindow):
         )
 
     def _set_active_record(self, record: MonthlyRecord) -> None:
-        self.current_record = record
-        # Sync top selectors
-        m_idx = self.cmb_month.findData(record.month)
-        if m_idx >= 0:
-            self.cmb_month.setCurrentIndex(m_idx)
-        self.sp_year.setValue(record.year)
-        if record.vehicle_preset_id is not None:
-            v_idx = self.cmb_vehicle.findData(record.vehicle_preset_id)
-            if v_idx >= 0:
-                self.cmb_vehicle.setCurrentIndex(v_idx)
+        self._autosave_timer.stop()
+        self._suppress_autoload = True
+        try:
+            self.current_record = record
+            # Sync top selectors
+            m_idx = self.cmb_month.findData(record.month)
+            if m_idx >= 0:
+                self.cmb_month.setCurrentIndex(m_idx)
+            self.sp_year.setValue(record.year)
+            if record.vehicle_preset_id is not None:
+                v_idx = self.cmb_vehicle.findData(record.vehicle_preset_id)
+                if v_idx >= 0:
+                    self.cmb_vehicle.setCurrentIndex(v_idx)
 
-        clients = self.db.list_clients()
-        self.bill_tab.load_record(record, clients)
-        self.summary_tab.load_record(record)
-        self._dirty = False
-        self._update_window_title()
+            clients = self.db.list_clients()
+            self.bill_tab.load_record(record, clients)
+            self.summary_tab.load_record(record)
+            self._dirty = False
+            self.lbl_save_status.setText(UI_TEXT[self._lang]["saved"])
+            self._update_window_title()
+        finally:
+            self._suppress_autoload = False
 
     # ==============================================================
     # Sync, Save, and History Actions
@@ -374,7 +441,13 @@ class MainWindow(QMainWindow):
 
     def _mark_dirty(self) -> None:
         self._dirty = True
+        self.lbl_save_status.setText(UI_TEXT[self._lang]["saving"])
         self._update_window_title()
+        self._autosave_timer.start()
+
+    def _auto_save_now(self) -> None:
+        if self._dirty:
+            self._save_current_record()
 
     def _update_window_title(self) -> None:
         star = " *" if self._dirty else ""
@@ -414,11 +487,13 @@ class MainWindow(QMainWindow):
                     self.presets_tab.refresh_all()
 
         self._dirty = False
+        self._autosave_timer.stop()
+        self.lbl_save_status.setText(UI_TEXT[self._lang]["saved"])
         self._update_window_title()
         self.history_tab.refresh()
         self.status.showMessage(
-            f"Saved Bill {rec.bill_no} ({rec.vehicle_no} — Rs. {rec.total_with_gst:,}).",
-            5000,
+            f"Auto-saved Bill {rec.bill_no} ({rec.vehicle_no} — Rs. {rec.total_with_gst:,}).",
+            4000,
         )
 
     def _open_record_by_id(self, record_id: int) -> None:

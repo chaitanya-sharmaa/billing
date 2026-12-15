@@ -28,6 +28,101 @@ let currentRecord = null;
 let selectedVehId = null;
 let selectedCliId = null;
 let previewMode = "both";
+let autoSaveTimer = null;
+let isDirty = false;
+let currentLang = localStorage.getItem("sai_yatra_lang") || "en";
+let currentFont = Number(localStorage.getItem("sai_yatra_font") || 15);
+
+const UI_TEXT = {
+  en: {
+    brand: "Sai Yatra Cargo Service Billing",
+    vehicle: "Vehicle:",
+    month: "Month:",
+    load: "Load / New Month",
+    saved: "✓ Auto-Saved",
+    saving: "Saving...",
+    preview: "See Preview",
+    print: "Print Now",
+    langBtn: "हिंदी",
+    tab_summary: "1. Daily Summary Sheet",
+    tab_bill: "2. Monthly Bill / Invoice",
+    tab_history: "3. Saved Bills & History",
+    tab_settings: "4. Vehicles, Clients & Settings",
+    next_bill: "Next: Open Monthly Bill →",
+    adv: "▸ More / Rate & GST Settings (Rarely Changed)",
+  },
+  hi: {
+    brand: "साई यात्रा कार्गो बिलिंग",
+    vehicle: "गाड़ी:",
+    month: "महीना:",
+    load: "महीना खोलें",
+    saved: "✓ सेव हो गया",
+    saving: "सेव हो रहा है...",
+    preview: "प्रिंट देखें",
+    print: "प्रिंट करें",
+    langBtn: "English",
+    tab_summary: "1. रोज़ की शीट (Summary)",
+    tab_bill: "2. महीने का बिल (Bill)",
+    tab_history: "3. पुराने बिल (History)",
+    tab_settings: "4. सेटिंग्स (Settings)",
+    next_bill: "अगला: महीने का बिल खोलें →",
+    adv: "▸ रेट और GST सेटिंग्स (कम बदलती हैं)",
+  },
+};
+
+function setSaveStatus(saving) {
+  const pill = $("save-pill");
+  if (!pill) return;
+  const t = UI_TEXT[currentLang] || UI_TEXT.en;
+  pill.textContent = saving ? t.saving : t.saved;
+  pill.classList.toggle("saving", Boolean(saving));
+}
+
+function scheduleAutoSave() {
+  if (!currentRecord) return;
+  isDirty = true;
+  setSaveStatus(true);
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    saveCurrentBill(true);
+  }, 1200);
+}
+
+async function flushAutoSave() {
+  if (autoSaveTimer) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  if (isDirty && currentRecord) {
+    await saveCurrentBill(true);
+  }
+}
+
+function applyFontSize(px) {
+  currentFont = Math.max(12, Math.min(20, px));
+  document.documentElement.style.setProperty("--app-font", `${currentFont}px`);
+  localStorage.setItem("sai_yatra_font", String(currentFont));
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === "hi" ? "hi" : "en";
+  localStorage.setItem("sai_yatra_lang", currentLang);
+  const t = UI_TEXT[currentLang];
+  $("txt-brand").textContent = t.brand;
+  $("lbl-vehicle").textContent = t.vehicle;
+  $("lbl-month").textContent = t.month;
+  $("btn-load-month").textContent = t.load;
+  $("btn-preview-both").textContent = t.preview;
+  $("btn-print-now").textContent = t.print;
+  $("btn-lang").textContent = t.langBtn;
+  $("btn-next-bill").textContent = t.next_bill;
+  $("txt-adv-summary").textContent = t.adv;
+  document.querySelector('[data-tab="summary"]').textContent = t.tab_summary;
+  document.querySelector('[data-tab="bill"]').textContent = t.tab_bill;
+  document.querySelector('[data-tab="history"]').textContent = t.tab_history;
+  document.querySelector('[data-tab="settings"]').textContent = t.tab_settings;
+  setSaveStatus(isDirty);
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -56,6 +151,8 @@ async function init() {
   $("top-year").value = String(now.getFullYear());
 
   bindEvents();
+  applyFontSize(currentFont);
+  applyLanguage(currentLang);
 
   const fbReady = await store.initFirebaseIfAvailable(() => {
     refreshAllUI();
@@ -399,7 +496,9 @@ function renderBillLiveSummary() {
     `SUMMARY SHEET · ${currentRecord.vehicle_no || "-"} · ${currentRecord.location || "-"} · ${formatMonthShort(currentRecord.year, currentRecord.month)}`;
 }
 
-async function saveCurrentBill() {
+async function saveCurrentBill(silent = false) {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = null;
   const wasNew = !currentRecord.id;
   renderBillLiveSummary();
   await store.saveRecord(currentRecord);
@@ -414,12 +513,16 @@ async function saveCurrentBill() {
       }
     }
   }
+  isDirty = false;
+  setSaveStatus(false);
   renderHistory();
-  toast(
-    store.mode === "cloud"
-      ? `Saved & Synced to Cloud — Bill ${currentRecord.bill_no}`
-      : `Saved Locally — Bill ${currentRecord.bill_no}`
-  );
+  if (!silent) {
+    toast(
+      store.mode === "cloud"
+        ? `Saved & Synced to Cloud — Bill ${currentRecord.bill_no}`
+        : `Saved Locally — Bill ${currentRecord.bill_no}`
+    );
+  }
 }
 
 // =====================================================================
@@ -610,16 +713,26 @@ function bindEvents() {
     };
   });
 
-  // Top bar actions
-  $("btn-load-month").onclick = loadOrCreateForSelection;
-  $("btn-save").onclick = saveCurrentBill;
-  $("btn-save-card").onclick = saveCurrentBill;
-  $("btn-preview-both").onclick = () => openPrintPreview("both");
-  $("btn-prev-both-card").onclick = () => openPrintPreview("both");
-  $("btn-prev-bill-only").onclick = () => openPrintPreview("bill");
-  $("btn-prev-summary-only").onclick = () => openPrintPreview("summary");
-  $("btn-print-now").onclick = () => triggerPrint("both");
-  $("btn-print-card").onclick = () => triggerPrint("both");
+  // Top bar actions + Auto-Load on dropdown change
+  const switchMonth = async () => { await flushAutoSave(); loadOrCreateForSelection(); };
+  $("btn-load-month").onclick = switchMonth;
+  $("top-vehicle").onchange = switchMonth;
+  $("top-month").onchange = switchMonth;
+  $("top-year").onchange = switchMonth;
+  $("btn-save-card").onclick = () => saveCurrentBill(false);
+  $("btn-font-dec").onclick = () => applyFontSize(currentFont - 1);
+  $("btn-font-inc").onclick = () => applyFontSize(currentFont + 1);
+  $("btn-lang").onclick = () => applyLanguage(currentLang === "en" ? "hi" : "en");
+  $("btn-next-bill").onclick = () => {
+    flushAutoSave();
+    document.querySelector('[data-tab="bill"]').click();
+  };
+  $("btn-preview-both").onclick = () => { flushAutoSave(); openPrintPreview("both"); };
+  $("btn-prev-both-card").onclick = () => { flushAutoSave(); openPrintPreview("both"); };
+  $("btn-prev-bill-only").onclick = () => { flushAutoSave(); openPrintPreview("bill"); };
+  $("btn-prev-summary-only").onclick = () => { flushAutoSave(); openPrintPreview("summary"); };
+  $("btn-print-now").onclick = () => { flushAutoSave(); triggerPrint("both"); };
+  $("btn-print-card").onclick = () => { flushAutoSave(); triggerPrint("both"); };
   $("btn-modal-print").onclick = () => triggerPrint(previewMode);
   $("btn-close-preview").onclick = () => $("modal-preview").classList.remove("open");
 
@@ -668,6 +781,7 @@ function bindEvents() {
     }
 
     updateSummaryKPIs(true);
+    scheduleAutoSave();
   });
 
   $("summary-tbody").addEventListener("click", (e) => {
@@ -691,6 +805,7 @@ function bindEvents() {
     }
     renderSummaryTable();
     updateSummaryKPIs(true);
+    scheduleAutoSave();
   });
 
   $("btn-fill-times").onclick = () => {
@@ -702,14 +817,17 @@ function bindEvents() {
       }
     }
     renderSummaryTable();
+    scheduleAutoSave();
     toast("Filled default times on working rows.");
   };
 
   $("btn-reset-month").onclick = () => {
-    if (!confirm("Clear all daily entries for this month?")) return;
+    if (!confirm("WARNING: Erase all daily KM and time entries for this month?")) return;
+    if (!confirm("Please confirm once more: clear the entire month?")) return;
     currentRecord.summary_rows = buildDefaultMonthRows(currentRecord.year, currentRecord.month);
     renderSummaryTable();
     updateSummaryKPIs(true);
+    scheduleAutoSave();
   };
 
   // Bill Form events
@@ -717,6 +835,7 @@ function bindEvents() {
     currentRecord.sync_from_summary = $("cb-sync-summary").checked;
     applySyncUIState();
     if (currentRecord.sync_from_summary) updateSummaryKPIs(true);
+    scheduleAutoSave();
   };
   $("btn-sync-now").onclick = () => {
     const totals = computeSummaryTotals(currentRecord.summary_rows);
@@ -724,6 +843,7 @@ function bindEvents() {
     $("b-total-km").value = totals.total_km;
     $("b-extra-hrs").value = totals.extra_hours;
     renderBillLiveSummary();
+    scheduleAutoSave();
     toast("Synced from Summary Sheet.");
   };
   $("btn-next-bill-no").onclick = () => {
@@ -733,6 +853,7 @@ function bindEvents() {
       store.data.company.next_bill_seq || 1
     );
     renderBillLiveSummary();
+    scheduleAutoSave();
   };
 
   [
@@ -741,8 +862,8 @@ function bindEvents() {
     "b-use-fs-diff", "b-base-fuel", "b-extra-hrs", "b-extra-rate", "b-no-off", "b-no-entry",
     "b-parking", "b-other-label", "b-other-amt", "b-tax-mode", "b-cgst", "b-sgst", "b-igst", "cb-include-sig",
   ].forEach((id) => {
-    $(id).addEventListener("input", () => { applyTaxUIState(); renderBillLiveSummary(); });
-    $(id).addEventListener("change", () => { applyTaxUIState(); renderBillLiveSummary(); });
+    $(id).addEventListener("input", () => { applyTaxUIState(); renderBillLiveSummary(); scheduleAutoSave(); });
+    $(id).addEventListener("change", () => { applyTaxUIState(); renderBillLiveSummary(); scheduleAutoSave(); });
   });
 
   // History actions

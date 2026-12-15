@@ -26,6 +26,7 @@ from app.calculations import (
     parse_opening_closing_km,
 )
 from app.models import MonthlyRecord, SummaryRow, build_default_month_rows
+from app.ui.i18n import UI_TEXT
 
 COL_DATE = 0
 COL_OPEN_KM = 1
@@ -47,6 +48,7 @@ class SummarySheetTab(QWidget):
 
     summary_changed = Signal(object)  # emits SummaryTotals
     data_modified = Signal()
+    request_next_step = Signal()
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -114,7 +116,7 @@ class SummarySheetTab(QWidget):
             ]
         )
         self.table.verticalHeader().setVisible(False)
-        self.table.verticalHeader().setDefaultSectionSize(28)
+        self.table.verticalHeader().setDefaultSectionSize(34)
         self.table.setAlternatingRowColors(False)
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -144,10 +146,20 @@ class SummarySheetTab(QWidget):
         kpi_row.addWidget(self.lbl_warn)
         kpi_row.addStretch()
 
-        hint = QLabel("Tip: Sundays are auto-marked. Type an odometer reading on a Sunday to mark it EXTRA.")
-        hint.setStyleSheet("color: #64748b; font-size: 12px;")
-        kpi_row.addWidget(hint)
+        self.btn_next_bill = QPushButton("Next: Open Monthly Bill  →")
+        self.btn_next_bill.setObjectName("primaryBtn")
+        self.btn_next_bill.clicked.connect(self.request_next_step.emit)
+        kpi_row.addWidget(self.btn_next_bill)
         layout.addLayout(kpi_row)
+
+    def apply_language(self, lang: str) -> None:
+        t = UI_TEXT.get(lang, UI_TEXT["en"])
+        self.auto_carry_cb.setText(t["auto_carry"])
+        self.btn_mark_off.setText(t["mark_off"])
+        self.btn_mark_work.setText(t["mark_work"])
+        self.btn_fill_times.setText(t["fill_times"])
+        self.btn_reset_month.setText(t["reset_month"])
+        self.btn_next_bill.setText(t["next_bill"])
 
     def load_record(self, record: MonthlyRecord) -> None:
         self._loading = True
@@ -319,13 +331,24 @@ class SummarySheetTab(QWidget):
         self._emit_totals(notify_modified=True)
 
     def _reset_month(self) -> None:
-        reply = QMessageBox.question(
+        reply = QMessageBox.warning(
             self,
-            "Reset Summary Sheet",
-            "Clear all daily entries for this month and restore default Sundays?",
+            "Clear Entire Month?",
+            "WARNING: This will erase all daily KM and time entries for this month.\n\n"
+            "Are you sure you want to clear the whole month?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
         )
         if reply != QMessageBox.StandardButton.Yes:
+            return
+        confirm2 = QMessageBox.question(
+            self,
+            "Confirm Clear Month",
+            "Please confirm once more: erase all daily rows for this month?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if confirm2 != QMessageBox.StandardButton.Yes:
             return
         self._loading = True
         try:

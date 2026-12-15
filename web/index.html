@@ -13,16 +13,16 @@
   <header class="topbar">
     <div class="brand">
       <img src="assets/logo_mark.png" alt="Logo" />
-      <span>Sai Yatra Cargo Service Billing</span>
+      <span id="txt-brand">Sai Yatra Cargo Service Billing</span>
     </div>
 
     <div class="topbar-group">
-      <label for="top-vehicle">Vehicle:</label>
+      <label for="top-vehicle" id="lbl-vehicle">Vehicle:</label>
       <select id="top-vehicle" style="min-width:165px;"></select>
 
-      <label for="top-month">Month:</label>
+      <label for="top-month" id="lbl-month">Month:</label>
       <select id="top-month"></select>
-      <input id="top-year" type="number" min="2020" max="2050" style="width:76px;" />
+      <input id="top-year" type="number" min="2020" max="2050" style="width:80px;" />
 
       <button id="btn-load-month" class="btn btn-accent">Load / New Month</button>
     </div>
@@ -30,9 +30,12 @@
     <div class="spacer"></div>
 
     <div class="topbar-group">
-      <button id="btn-save" class="btn btn-success">Save</button>
-      <button id="btn-preview-both" class="btn btn-primary">Print Preview</button>
-      <button id="btn-print-now" class="btn">Print / PDF</button>
+      <span id="save-pill" class="saved-pill">✓ Auto-Saved</span>
+      <button id="btn-preview-both" class="btn btn-primary">See Preview</button>
+      <button id="btn-print-now" class="btn btn-success">Print Now</button>
+      <button id="btn-font-dec" class="btn btn-sm" title="Smaller text">A-</button>
+      <button id="btn-font-inc" class="btn btn-sm" title="Larger text">A+</button>
+      <button id="btn-lang" class="btn btn-sm" title="Switch English / Hindi">हिंदी</button>
       <button id="btn-cloud" class="cloud-pill" title="Cloud Sync & Login">Local Mode · Connect Cloud</button>
     </div>
   </header>
@@ -84,7 +87,7 @@
         <div class="kpi" id="kpi-hrs">Extra Hours: 0</div>
         <span class="warn-text" id="kpi-warn"></span>
         <div class="spacer"></div>
-        <span style="color:#64748b;font-size:12px;">Tip: Type Opening KM on a Sunday to mark it EXTRA automatically.</span>
+        <button id="btn-next-bill" class="btn btn-primary">Next: Open Monthly Bill →</button>
       </div>
     </section>
 
@@ -138,56 +141,24 @@
           </div>
 
           <div class="card">
-            <h3>Working Days, Fuel / KM &amp; Extra Hours</h3>
+            <h3>Days, KM &amp; Monthly Charges</h3>
             <div class="form-grid">
               <div class="field">
                 <label>Working Days</label>
                 <input type="number" step="0.5" id="b-working-days" />
               </div>
-              <div class="field">
-                <label>Monthly Rate (Rs)</label>
-                <input type="number" step="0.01" id="b-monthly-rate" />
-              </div>
-              <div class="field">
-                <label>Base Days</label>
-                <input type="number" min="1" max="31" id="b-base-days" />
-              </div>
-              <div class="calc-hint" id="hint-day-calc"></div>
+              <div class="calc-hint span-2" id="hint-day-calc" style="grid-column:span 3;"></div>
 
               <div class="field">
                 <label>Total KM</label>
                 <input type="number" step="1" id="b-total-km" />
               </div>
-              <div class="field">
-                <label>Mileage (KM/Unit)</label>
-                <input type="number" step="0.01" min="0.01" id="b-mileage" />
-              </div>
-              <div class="field">
-                <label>Fuel Rate (Rs)</label>
-                <input type="number" step="0.01" id="b-fuel-rate" />
-              </div>
-              <div class="calc-hint" id="hint-km-calc"></div>
+              <div class="calc-hint span-2" id="hint-km-calc" style="grid-column:span 3;"></div>
 
-              <div class="field span-2">
-                <label style="display:flex;align-items:center;gap:5px;">
-                  <input type="checkbox" id="b-use-fs-diff" /> Use FS Diff (Current - Base Fuel Rate)
-                </label>
-                <input type="number" step="0.01" id="b-base-fuel" placeholder="Base Fuel Rate" />
-              </div>
               <div class="field">
                 <label>Extra Hours</label>
                 <input type="number" step="0.5" id="b-extra-hrs" />
               </div>
-              <div class="field">
-                <label>Rate / Hour (Rs)</label>
-                <input type="number" step="0.01" id="b-extra-rate" />
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Additional Charges &amp; GST</h3>
-            <div class="form-grid">
               <div class="field">
                 <label>NO OFF (Rs)</label>
                 <input type="number" step="0.01" id="b-no-off" />
@@ -200,10 +171,44 @@
                 <label>PARKING (Rs)</label>
                 <input type="number" step="0.01" id="b-parking" />
               </div>
+            </div>
+          </div>
+
+          <details class="adv-box" id="adv-rates-box">
+            <summary id="txt-adv-summary">▸ More / Rate &amp; GST Settings (Rarely Changed)</summary>
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="field">
+                <label>Monthly Rate (Rs)</label>
+                <input type="number" step="0.01" id="b-monthly-rate" />
+              </div>
+              <div class="field">
+                <label>Base Days</label>
+                <input type="number" min="1" max="31" id="b-base-days" />
+              </div>
+              <div class="field">
+                <label>Mileage (KM/Unit)</label>
+                <input type="number" step="0.01" min="0.01" id="b-mileage" />
+              </div>
+              <div class="field">
+                <label>Fuel Rate (Rs)</label>
+                <input type="number" step="0.01" id="b-fuel-rate" />
+              </div>
+
+              <div class="field span-2">
+                <label style="display:flex;align-items:center;gap:5px;">
+                  <input type="checkbox" id="b-use-fs-diff" /> Use FS Diff (Current - Base Fuel Rate)
+                </label>
+                <input type="number" step="0.01" id="b-base-fuel" placeholder="Base Fuel Rate" />
+              </div>
+              <div class="field">
+                <label>Extra Hr Rate (Rs)</label>
+                <input type="number" step="0.01" id="b-extra-rate" />
+              </div>
               <div class="field">
                 <label>Other Amount (Rs)</label>
                 <input type="number" step="0.01" id="b-other-amt" />
               </div>
+
               <div class="field span-2">
                 <label>Other Charge Label (blank to hide)</label>
                 <input type="text" id="b-other-label" placeholder="Optional extra line label" />
@@ -229,7 +234,7 @@
                 <input type="number" step="0.01" id="b-igst" />
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <!-- Right Live Bill Summary Card -->

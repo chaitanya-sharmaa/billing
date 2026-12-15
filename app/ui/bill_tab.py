@@ -32,6 +32,7 @@ from app.calculations import (
     to_decimal,
 )
 from app.models import ClientPreset, MonthlyRecord
+from app.ui.i18n import UI_TEXT
 
 
 def _spin_money(max_val: float = 9_999_999.0, decimals: int = 2) -> QDoubleSpinBox:
@@ -60,6 +61,7 @@ class BillEditorTab(QWidget):
         self._clients: List[ClientPreset] = []
         self._year = 2026
         self._month = 11
+        self._lang = "en"
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -137,13 +139,59 @@ class BillEditorTab(QWidget):
         hdr_grid.addWidget(self.ed_vehicle_config, 3, 3)
         left_col.addWidget(hdr_group)
 
-        # --- Working Days & KM Charges ---
-        calc_group = QGroupBox("Working Days, Fuel / KM && Extra Hours")
+        # --- Working Days, KM & Daily Charges (Simple Essential View) ---
+        calc_group = QGroupBox("Days, KM && Monthly Charges")
         calc_grid = QGridLayout(calc_group)
         calc_grid.setSpacing(8)
 
-        # Row 0: Working days
         self.sp_working_days = _spin_money(31.0, decimals=2)
+        self.sp_total_km = _spin_money(999_999.0, decimals=2)
+        self.sp_extra_hrs = _spin_money(500.0, decimals=2)
+        self.sp_no_off = _spin_money()
+        self.sp_no_entry = _spin_money()
+        self.sp_parking = _spin_money()
+
+        self.lbl_day_calc = QLabel("")
+        self.lbl_day_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
+        self.lbl_km_calc = QLabel("")
+        self.lbl_km_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
+        self.lbl_hr_calc = QLabel("")
+        self.lbl_hr_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
+
+        calc_grid.addWidget(QLabel("Working Days"), 0, 0)
+        calc_grid.addWidget(self.sp_working_days, 0, 1)
+        calc_grid.addWidget(self.lbl_day_calc, 0, 2, 1, 2)
+
+        calc_grid.addWidget(QLabel("Total KM"), 1, 0)
+        calc_grid.addWidget(self.sp_total_km, 1, 1)
+        calc_grid.addWidget(self.lbl_km_calc, 1, 2, 1, 2)
+
+        calc_grid.addWidget(QLabel("Extra Hours"), 2, 0)
+        calc_grid.addWidget(self.sp_extra_hrs, 2, 1)
+        calc_grid.addWidget(self.lbl_hr_calc, 2, 2, 1, 2)
+
+        calc_grid.addWidget(QLabel("NO OFF (Rs)"), 3, 0)
+        calc_grid.addWidget(self.sp_no_off, 3, 1)
+        calc_grid.addWidget(QLabel("NO ENTRY PERMISSION (Rs)"), 3, 2)
+        calc_grid.addWidget(self.sp_no_entry, 3, 3)
+
+        calc_grid.addWidget(QLabel("PARKING (Rs)"), 4, 0)
+        calc_grid.addWidget(self.sp_parking, 4, 1)
+
+        left_col.addWidget(calc_group)
+
+        # --- Collapsible Advanced Rates & GST (hidden by default for Simple Mode!) ---
+        self.btn_toggle_adv = QPushButton(UI_TEXT["en"]["more_rates_show"])
+        self.btn_toggle_adv.setCheckable(True)
+        self.btn_toggle_adv.setChecked(False)
+        self.btn_toggle_adv.setStyleSheet("text-align: left; padding: 8px 12px; color: #1d4ed8;")
+        self.btn_toggle_adv.toggled.connect(self._on_toggle_advanced)
+        left_col.addWidget(self.btn_toggle_adv)
+
+        self.adv_group = QGroupBox("Rate, Fuel, Other && GST Settings")
+        adv_grid = QGridLayout(self.adv_group)
+        adv_grid.setSpacing(8)
+
         self.sp_monthly_rate = _spin_money(1_000_000.0, decimals=2)
         self.sp_base_days = QSpinBox()
         self.sp_base_days.setRange(1, 31)
@@ -153,21 +201,6 @@ class BillEditorTab(QWidget):
         self.sp_custom_day_rate.setEnabled(False)
         self.cb_custom_day_rate.toggled.connect(self.sp_custom_day_rate.setEnabled)
 
-        calc_grid.addWidget(QLabel("Working Days"), 0, 0)
-        calc_grid.addWidget(self.sp_working_days, 0, 1)
-        calc_grid.addWidget(QLabel("Monthly Rate (Rs)"), 0, 2)
-        calc_grid.addWidget(self.sp_monthly_rate, 0, 3)
-        calc_grid.addWidget(QLabel("Base Days"), 0, 4)
-        calc_grid.addWidget(self.sp_base_days, 0, 5)
-
-        calc_grid.addWidget(self.cb_custom_day_rate, 1, 0, 1, 2)
-        calc_grid.addWidget(self.sp_custom_day_rate, 1, 2, 1, 2)
-        self.lbl_day_calc = QLabel("")
-        self.lbl_day_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
-        calc_grid.addWidget(self.lbl_day_calc, 1, 4, 1, 2)
-
-        # Row 2: KM / Fuel
-        self.sp_total_km = _spin_money(999_999.0, decimals=2)
         self.sp_mileage = _spin_money(100.0, decimals=2)
         self.sp_mileage.setMinimum(0.01)
         self.sp_fuel_rate = _spin_money(500.0, decimals=2)
@@ -176,59 +209,11 @@ class BillEditorTab(QWidget):
         self.sp_base_fuel.setEnabled(False)
         self.cb_fs_diff.toggled.connect(self.sp_base_fuel.setEnabled)
 
-        calc_grid.addWidget(QLabel("Total KM"), 2, 0)
-        calc_grid.addWidget(self.sp_total_km, 2, 1)
-        calc_grid.addWidget(QLabel("Mileage (KM/Unit)"), 2, 2)
-        calc_grid.addWidget(self.sp_mileage, 2, 3)
-        calc_grid.addWidget(QLabel("Fuel Rate (Rs)"), 2, 4)
-        calc_grid.addWidget(self.sp_fuel_rate, 2, 5)
-
-        calc_grid.addWidget(self.cb_fs_diff, 3, 0, 1, 2)
-        calc_grid.addWidget(self.sp_base_fuel, 3, 2, 1, 2)
-        self.lbl_km_calc = QLabel("")
-        self.lbl_km_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
-        calc_grid.addWidget(self.lbl_km_calc, 3, 4, 1, 2)
-
-        # Row 4: Extra Hours
-        self.sp_extra_hrs = _spin_money(500.0, decimals=2)
         self.sp_extra_hr_rate = _spin_money(5000.0, decimals=2)
-        self.lbl_hr_calc = QLabel("")
-        self.lbl_hr_calc.setStyleSheet("color: #1d4ed8; font-weight: 600;")
-
-        calc_grid.addWidget(QLabel("Extra Hours"), 4, 0)
-        calc_grid.addWidget(self.sp_extra_hrs, 4, 1)
-        calc_grid.addWidget(QLabel("Rate / Hour (Rs)"), 4, 2)
-        calc_grid.addWidget(self.sp_extra_hr_rate, 4, 3)
-        calc_grid.addWidget(self.lbl_hr_calc, 4, 4, 1, 2)
-
-        left_col.addWidget(calc_group)
-
-        # --- Fixed Charges & Tax ---
-        flat_group = QGroupBox("Additional Charges && GST")
-        flat_grid = QGridLayout(flat_group)
-        flat_grid.setSpacing(8)
-
-        self.sp_no_off = _spin_money()
-        self.sp_no_entry = _spin_money()
-        self.sp_parking = _spin_money()
         self.ed_other_label = QLineEdit()
         self.ed_other_label.setPlaceholderText("Optional extra row label (leave blank to hide)")
         self.sp_other_amt = _spin_money()
 
-        flat_grid.addWidget(QLabel("NO OFF (Rs)"), 0, 0)
-        flat_grid.addWidget(self.sp_no_off, 0, 1)
-        flat_grid.addWidget(QLabel("NO ENTRY PERMISSION (Rs)"), 0, 2)
-        flat_grid.addWidget(self.sp_no_entry, 0, 3)
-
-        flat_grid.addWidget(QLabel("PARKING (Rs)"), 1, 0)
-        flat_grid.addWidget(self.sp_parking, 1, 1)
-        flat_grid.addWidget(QLabel("Other Label"), 1, 2)
-        flat_grid.addWidget(self.ed_other_label, 1, 3)
-
-        flat_grid.addWidget(QLabel("Other Amount (Rs)"), 2, 2)
-        flat_grid.addWidget(self.sp_other_amt, 2, 3)
-
-        # Tax controls
         self.cmb_tax_mode = QComboBox()
         self.cmb_tax_mode.addItem("CGST + SGST (Intra-State)", "CGST_SGST")
         self.cmb_tax_mode.addItem("IGST (Inter-State)", "IGST")
@@ -238,16 +223,42 @@ class BillEditorTab(QWidget):
         self.sp_sgst = _spin_money(50.0, decimals=2)
         self.sp_igst = _spin_money(50.0, decimals=2)
 
-        flat_grid.addWidget(QLabel("GST Type"), 3, 0)
-        flat_grid.addWidget(self.cmb_tax_mode, 3, 1)
-        flat_grid.addWidget(QLabel("CGST %"), 3, 2)
-        flat_grid.addWidget(self.sp_cgst, 3, 3)
-        flat_grid.addWidget(QLabel("SGST %"), 4, 0)
-        flat_grid.addWidget(self.sp_sgst, 4, 1)
-        flat_grid.addWidget(QLabel("IGST %"), 4, 2)
-        flat_grid.addWidget(self.sp_igst, 4, 3)
+        adv_grid.addWidget(QLabel("Monthly Rate (Rs)"), 0, 0)
+        adv_grid.addWidget(self.sp_monthly_rate, 0, 1)
+        adv_grid.addWidget(QLabel("Base Days"), 0, 2)
+        adv_grid.addWidget(self.sp_base_days, 0, 3)
 
-        left_col.addWidget(flat_group)
+        adv_grid.addWidget(self.cb_custom_day_rate, 1, 0, 1, 2)
+        adv_grid.addWidget(self.sp_custom_day_rate, 1, 2, 1, 2)
+
+        adv_grid.addWidget(QLabel("Mileage (KM/Unit)"), 2, 0)
+        adv_grid.addWidget(self.sp_mileage, 2, 1)
+        adv_grid.addWidget(QLabel("Fuel Rate (Rs)"), 2, 2)
+        adv_grid.addWidget(self.sp_fuel_rate, 2, 3)
+
+        adv_grid.addWidget(self.cb_fs_diff, 3, 0, 1, 2)
+        adv_grid.addWidget(self.sp_base_fuel, 3, 2, 1, 2)
+
+        adv_grid.addWidget(QLabel("Extra Hr Rate (Rs)"), 4, 0)
+        adv_grid.addWidget(self.sp_extra_hr_rate, 4, 1)
+        adv_grid.addWidget(QLabel("Other Amount (Rs)"), 4, 2)
+        adv_grid.addWidget(self.sp_other_amt, 4, 3)
+
+        adv_grid.addWidget(QLabel("Other Label"), 5, 0)
+        adv_grid.addWidget(self.ed_other_label, 5, 1, 1, 3)
+
+        adv_grid.addWidget(QLabel("GST Type"), 6, 0)
+        adv_grid.addWidget(self.cmb_tax_mode, 6, 1)
+        adv_grid.addWidget(QLabel("CGST %"), 6, 2)
+        adv_grid.addWidget(self.sp_cgst, 6, 3)
+
+        adv_grid.addWidget(QLabel("SGST %"), 7, 0)
+        adv_grid.addWidget(self.sp_sgst, 7, 1)
+        adv_grid.addWidget(QLabel("IGST %"), 7, 2)
+        adv_grid.addWidget(self.sp_igst, 7, 3)
+
+        self.adv_group.setVisible(False)
+        left_col.addWidget(self.adv_group)
         left_col.addStretch()
 
         scroll.setWidget(form_container)
@@ -360,23 +371,23 @@ class BillEditorTab(QWidget):
         right_lay.addWidget(self.cb_include_signature)
 
         # Quick Print buttons
-        btn_prev_bill = QPushButton("Print Preview (Bill Only)")
-        btn_prev_bill.clicked.connect(self.request_preview_bill.emit)
-        right_lay.addWidget(btn_prev_bill)
+        self.btn_prev_bill = QPushButton("See Preview (Bill Only)")
+        self.btn_prev_bill.clicked.connect(self.request_preview_bill.emit)
+        right_lay.addWidget(self.btn_prev_bill)
 
-        btn_prev_both = QPushButton("Print Preview (Bill + Summary Sheet)")
-        btn_prev_both.setObjectName("primaryBtn")
-        btn_prev_both.clicked.connect(self.request_preview_both.emit)
-        right_lay.addWidget(btn_prev_both)
+        self.btn_prev_both = QPushButton("See Preview (Bill + Summary Sheet)")
+        self.btn_prev_both.setObjectName("primaryBtn")
+        self.btn_prev_both.clicked.connect(self.request_preview_both.emit)
+        right_lay.addWidget(self.btn_prev_both)
 
         btn_row = QHBoxLayout()
-        btn_print = QPushButton("Print...")
-        btn_print.setObjectName("successBtn")
-        btn_print.clicked.connect(self.request_print_bill.emit)
-        btn_pdf = QPushButton("Save PDF")
-        btn_pdf.clicked.connect(self.request_export_pdf.emit)
-        btn_row.addWidget(btn_print)
-        btn_row.addWidget(btn_pdf)
+        self.btn_print = QPushButton("Print Now...")
+        self.btn_print.setObjectName("successBtn")
+        self.btn_print.clicked.connect(self.request_print_bill.emit)
+        self.btn_pdf = QPushButton("Save PDF")
+        self.btn_pdf.clicked.connect(self.request_export_pdf.emit)
+        btn_row.addWidget(self.btn_print)
+        btn_row.addWidget(self.btn_pdf)
         right_lay.addLayout(btn_row)
 
         right_scroll.setWidget(right_card)
@@ -421,6 +432,25 @@ class BillEditorTab(QWidget):
         self.cb_include_signature.toggled.connect(self._on_field_changed)
         self.cmb_tax_mode.currentIndexChanged.connect(self._on_tax_mode_changed)
         self.cmb_client.currentIndexChanged.connect(self._on_client_changed)
+
+    def _on_toggle_advanced(self, checked: bool) -> None:
+        self.adv_group.setVisible(checked)
+        t = UI_TEXT.get(self._lang, UI_TEXT["en"])
+        self.btn_toggle_adv.setText(t["more_rates_hide"] if checked else t["more_rates_show"])
+
+    def apply_language(self, lang: str) -> None:
+        self._lang = lang
+        t = UI_TEXT.get(lang, UI_TEXT["en"])
+        self.cb_sync.setText(t["sync_cb"])
+        self.btn_sync_now.setText(t["sync_now"])
+        self.btn_toggle_adv.setText(
+            t["more_rates_hide"] if self.btn_toggle_adv.isChecked() else t["more_rates_show"]
+        )
+        self.cb_include_signature.setText(t["include_sig"])
+        self.btn_prev_bill.setText(t["prev_bill_btn"])
+        self.btn_prev_both.setText(t["prev_both_btn"])
+        self.btn_print.setText(t["print_btn"])
+        self.btn_pdf.setText(t["pdf_btn"])
 
     def set_clients(self, clients: List[ClientPreset], selected_id: Optional[int] = None) -> None:
         was_loading = self._loading  # re-entrant: don't clear the guard set by load_record
