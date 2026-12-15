@@ -107,3 +107,9 @@ Manage your fleet rates, clients, company GSTIN/PAN/HSN, and digital signature:
 
 - **Run from source:** Double-click `Launch_Billing_App.bat` (or run `pip install -r requirements.txt` and `python main.py`).
 - **Rebuild the Windows Installer:** Double-click `Build_Installer.bat` (requires [Inno Setup 6](https://jrsoftware.org/isdl.php)).
+
+---
+
+## Copyright & Notice
+© 2026 **Chaitanya Sharma — Sai Yatra Cargo Services**. All Rights Reserved.  
+This app is a private utility created solely for personal / internal billing data entry and printing — not for commercial resale, redistribution, or rebranding. See [LICENSE](LICENSE).

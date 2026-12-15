@@ -115,3 +115,7 @@
 
 ## याद रखने का आसान क्रम (हर महीने)
 **Vehicle + Month चुनें → Daily Summary Sheet भरें → Monthly Bill जांचें → Signature टिक ON/OFF चुनें → Save → Print!**
+
+---
+
+*© 2026 Chaitanya Sharma — Sai Yatra Cargo Services. All Rights Reserved. यह ऐप केवल निजी / आंतरिक उपयोग के लिए बनाया गया है।*

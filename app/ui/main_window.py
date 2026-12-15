@@ -230,6 +230,9 @@ class MainWindow(QMainWindow):
         # Status bar
         self.status = QStatusBar()
         self.setStatusBar(self.status)
+        lbl_copy = QLabel("© 2026 Chaitanya Sharma · Sai Yatra Cargo Services (Personal Use Only)")
+        lbl_copy.setStyleSheet("color: #64748b; font-size: 12px; padding-right: 8px;")
+        self.status.addPermanentWidget(lbl_copy)
         self.status.showMessage(f"Database: {self.db.db_path}")
 
         # Connect signals
