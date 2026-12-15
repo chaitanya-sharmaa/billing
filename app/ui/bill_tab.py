@@ -259,8 +259,8 @@ class BillEditorTab(QWidget):
         right_card.setMinimumWidth(330)
         right_card.setMaximumWidth(400)
         right_lay = QVBoxLayout(right_card)
-        right_lay.setContentsMargins(16, 16, 16, 16)
-        right_lay.setSpacing(10)
+        right_lay.setContentsMargins(14, 10, 14, 10)
+        right_lay.setSpacing(6)
 
         title = QLabel("Live Bill Summary")
         title.setStyleSheet("font-size: 16px; font-weight: 700; color: #0f172a;")
@@ -277,7 +277,7 @@ class BillEditorTab(QWidget):
 
         # Breakdown table inside card
         bd_form = QFormLayout()
-        bd_form.setSpacing(6)
+        bd_form.setSpacing(3)
         bd_form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
 
         self.val_work = QLabel("0.00")
@@ -349,6 +349,11 @@ class BillEditorTab(QWidget):
 
         right_lay.addStretch()
 
+        self.cb_include_signature = QCheckBox("Include Signature && Stamp on Print")
+        self.cb_include_signature.setChecked(True)
+        self.cb_include_signature.setStyleSheet("font-weight: 600; color: #0f172a;")
+        right_lay.addWidget(self.cb_include_signature)
+
         # Quick Print buttons
         btn_prev_bill = QPushButton("Print Preview (Bill Only)")
         btn_prev_bill.clicked.connect(self.request_preview_bill.emit)
@@ -407,6 +412,7 @@ class BillEditorTab(QWidget):
 
         self.cb_custom_day_rate.toggled.connect(self._on_field_changed)
         self.cb_fs_diff.toggled.connect(self._on_field_changed)
+        self.cb_include_signature.toggled.connect(self._on_field_changed)
         self.cmb_tax_mode.currentIndexChanged.connect(self._on_tax_mode_changed)
         self.cmb_client.currentIndexChanged.connect(self._on_client_changed)
 
@@ -435,6 +441,7 @@ class BillEditorTab(QWidget):
             self.set_clients(clients, record.client_id)
 
             self.cb_sync.setChecked(record.sync_from_summary)
+            self.cb_include_signature.setChecked(record.include_signature)
             self._apply_sync_ui_state(record.sync_from_summary)
 
             self.ed_bill_no.setText(record.bill_no)
@@ -557,6 +564,7 @@ class BillEditorTab(QWidget):
         record.vehicle_config = self.ed_vehicle_config.text().strip()
         record.form_id = self.ed_form_id.text().strip()
         record.sync_from_summary = self.cb_sync.isChecked()
+        record.include_signature = self.cb_include_signature.isChecked()
 
         record.working_days = self.sp_working_days.value()
         record.monthly_rate = self.sp_monthly_rate.value()

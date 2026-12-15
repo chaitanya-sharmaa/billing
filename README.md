@@ -1,38 +1,107 @@
-# Cargo Billing & Summary Sheet Desktop App
+<p align="center">
+  <img src="assets/logo.png" alt="Sai Yatra Cargo Service Billing Logo" width="260" />
+</p>
 
-A Windows desktop application (Python + PySide6 + SQLite) built to automate filling, calculating, saving, and printing your **Daily Summary Sheet** and **Monthly Tax Invoice / Bill** in your exact A4 format.
+# Sai Yatra Cargo Service Billing
 
-## Quick Start (Double-Click)
-1. Double-click **`Launch_Billing_App.bat`** inside `billing-app/`.
-   *(Or run `.venv\Scripts\python.exe main.py` from a terminal.)*
-2. Your app opens with **Sai Yatra Cargo Services**, **Blue Dart Express Limited**, and sample vehicles (**DL1LS- 8693 / D C T** and **DL1LS-9121 / V E D**) pre-configured.
+A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automatically generate your **Monthly Tax Invoice / Bill**, and **Print or Export to PDF / Excel** in your exact A4 format.
 
-## Daily Workflow
-1. **Pick Vehicle & Month** at the top bar and click **Load / New Month**.
-2. **Tab 1 — Daily Summary Sheet**:
-   - Sundays are automatically marked `SUNDAY`.
-   - Enter daily Opening KM, Closing KM, and Times (optional **Auto-fill next day's Opening KM** speeds up entry).
-   - If a vehicle worked on a Sunday, just type the Opening KM on that row — it automatically highlights and marks `EXTRA`.
-   - Total Working Days and Total KM calculate live and highlight any row where Closing KM < Opening KM.
-3. **Tab 2 — Monthly Bill / Invoice**:
-   - **Working Days, Total KM, and Extra Hours** automatically sync from the Summary Sheet.
-   - Uncheck **"Auto-fill from Daily Summary Sheet"** anytime if you want to override values manually or create a bill directly.
-   - Rate calculations, CGST/SGST (or IGST), rounded Total With GST, and Amount in Words update live.
-4. **Save & Print**:
-   - Click **Save (Ctrl+S)** to store the month in your local SQLite database (`data/billing.db`).
-   - Click **Print Preview** to inspect the exact A4 Bill, Summary Sheet, or both pages together.
-   - Click **Print... (Ctrl+P)** to send directly to any Windows printer, or **Export** to save as **PDF** or **Excel (.xlsx)**.
-5. **Tab 3 — Saved Bills & History**: Search, reopen, reprint, or click **Copy to Next Month**.
-6. **Tab 4 — Vehicles, Clients & Settings**: Add more vehicles with custom rates/mileages, add clients, edit GSTIN/HSN/PAN, or upload an optional **Authorised Signature / Stamp** image.
+- **हिंदी में गाइड पढ़ें (Hindi Written Guide with Screenshots):** [docs/USER_GUIDE_HINDI.md](docs/USER_GUIDE_HINDI.md)
+- **हिंदी वीडियो गाइड देखें (Hindi Video Runbook):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
+- **Download Windows Installer (`.exe`):** [releases/SaiYatraCargoBilling_Setup_1.0.0.exe](releases/SaiYatraCargoBilling_Setup_1.0.0.exe)
 
-## Windows Installer
-Double-click **`Build_Installer.bat`** (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)). It generates the logo, builds the app with PyInstaller and produces
-`installer_output\SaiYatraCargoBilling_Setup_1.0.0.exe` — a normal Windows setup wizard with Start Menu / Desktop shortcuts and an uninstaller.
-No Python is needed on the target PC. When installed, your data is stored per-user in `%LOCALAPPDATA%\SaiYatraCargoBilling\data\billing.db`
-(it is kept when you uninstall or upgrade).
+---
 
-The logo is drawn by `tools/make_logo.py` (outputs in `assets/`).
+## 1. How to Install (Windows)
 
-## Download & Learn
-- **Installer:** [releases/SaiYatraCargoBilling_Setup_1.0.0.exe](releases/SaiYatraCargoBilling_Setup_1.0.0.exe) - just download and run it.
-- **Hindi video guide (all sections):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
+No Python or Excel is needed on the target PC.
+
+1. Download **[SaiYatraCargoBilling_Setup_1.0.0.exe](releases/SaiYatraCargoBilling_Setup_1.0.0.exe)**.
+2. Double-click the `.exe` file and click **Next → Next → Install → Finish**.
+   - *If Windows shows "Windows protected your PC"*, click **More info → Run anyway** (normal for unsigned installers).
+   - Tick **Create a desktop shortcut** so you can open it easily from your Desktop.
+3. Open **Sai Yatra Cargo Service Billing** from your Desktop or Start Menu.
+
+> **Where is your data saved?**
+> All your bills and settings are saved locally in `%LOCALAPPDATA%\SaiYatraCargoBilling\data\billing.db` (kept safe even if you upgrade or reinstall).
+
+---
+
+## 2. Step-by-Step Guide (All Sections)
+
+### Step A: Select Vehicle & Month (Top Bar)
+At the top of the app:
+1. Pick a **Vehicle** (e.g., `DL1LS- 8693 (D C T)`).
+2. Pick the **Month** and **Year**.
+3. Click **Load / New Month** — opens the saved bill if it exists, or creates a fresh sheet.
+
+---
+
+### Step B: Tab 1 — Daily Summary Sheet
+Enter daily Opening KM, Closing KM, and Times just like your Excel logbook:
+
+![Daily Summary Sheet](docs/screenshots/01_summary_sheet.png)
+
+- **Auto-Sundays:** Sundays are automatically marked `SUNDAY`.
+- **Worked on a Sunday?** Just type the Opening KM on that row — it highlights yellow and marks `EXTRA` automatically.
+- **Auto-fill next day's Opening KM:** Keep this ticked to auto-carry Closing KM to the next day.
+- **Error check:** If Closing KM is smaller than Opening KM, the row turns **red** so typos don't get printed.
+- **Live Totals:** Total Working Days and Total KM update at the bottom as you type.
+
+---
+
+### Step C: Tab 2 — Monthly Bill / Invoice
+Switch to **2. Monthly Bill / Invoice** — Working Days, Total KM, and Extra Hours fill in automatically from the Summary Sheet:
+
+![Monthly Bill / Invoice](docs/screenshots/02_monthly_bill.png)
+
+- **Auto-Sync or Manual Override:** Keep **"Auto-fill Working Days, Total KM & Extra Hours from Daily Summary Sheet"** ticked, or untick it anytime to type numbers manually.
+- **Live Calculation:** Working day rate, KM/fuel charge, CGST/SGST (or IGST), rounded Grand Total, and **Amount in Words** calculate automatically.
+- **Signature & Stamp Toggle:** Tick or untick **"Include Signature & Stamp on Print"** right above the print buttons on the right side depending on whether you want your digital signature/stamp printed on that bill or want to sign by hand.
+- **Save & Print:**
+  - Click **Save (Ctrl+S)** to save the month.
+  - Click **Print Preview** to check **Monthly Bill Only**, **Summary Sheet Only**, or **Both Pages**.
+  - Click **Print... (Ctrl+P)** to send to your printer, or **Export** to save **PDF** or **Excel (.xlsx)**.
+
+---
+
+### Step D: Sample Printed A4 Output
+Both pages print cleanly on A4 matching your exact format:
+
+| Monthly Tax Invoice (Page 1) | Daily Summary Sheet (Page 2) |
+| :---: | :---: |
+| ![Sample Bill Printout](docs/screenshots/06_print_bill_sample.png) | ![Sample Summary Sheet Printout](docs/screenshots/07_print_summary_sample.png) |
+
+---
+
+### Step E: Tab 3 — Saved Bills & History
+Find, reopen, reprint, or copy any previous month's bill:
+
+![Saved Bills & History](docs/screenshots/03_saved_history.png)
+
+- Use **Search Bills** to filter by Bill No, Vehicle No, Location, or Date.
+- Click **Copy to Next Month** to create next month's sheet with all rates and settings pre-filled.
+
+---
+
+### Step F: Tab 4 — Vehicles, Clients & Settings
+Manage your fleet rates, clients, company GSTIN/PAN/HSN, and digital signature:
+
+![Vehicles & Rate Presets](docs/screenshots/04_settings_vehicles.png)
+
+- **Vehicles & Rate Presets:** Add new vehicles with their Location, Monthly Rate, Base Days, Mileage, Fuel Rate, Extra Hour Rate, and default No Off / No Entry charges.
+- **Clients:** Add or edit client names, GSTIN, address, Form ID, and GST type (CGST+SGST / IGST / No GST).
+- **Company Profile & Signature:**
+
+![Company Profile & Signature](docs/screenshots/05_settings_company_signature.png)
+
+  - Edit company header, address, GSTIN, HSN, PAN, default GST %, and Next Bill Sequence number.
+  - Tick or untick **"Print Signature & Stamp by Default"** to control whether new bills include your signature by default.
+  - Click **Choose Image...** to upload a different signature/stamp, **Use Sheet Signature** to restore the built-in signature from your sheet, or **Remove** to clear it.
+
+---
+
+## 3. Running from Source / Rebuilding the Installer (Optional)
+
+- **Run from source:** Double-click `Launch_Billing_App.bat` (or run `pip install -r requirements.txt` and `python main.py`).
+- **Rebuild the Windows Installer:** Double-click `Build_Installer.bat` (requires [Inno Setup 6](https://jrsoftware.org/isdl.php)).

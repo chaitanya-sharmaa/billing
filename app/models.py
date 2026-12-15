@@ -26,6 +26,7 @@ class CompanyProfile:
     default_sgst_rate: float = 9.0
     default_igst_rate: float = 18.0
     signature_image_path: str = "builtin"  # 'builtin' = signature taken from the user's sheet
+    show_signature: bool = True
     next_bill_seq: int = 64
 
 
@@ -141,6 +142,7 @@ class MonthlyRecord:
 
     # Link mode: when True, working_days / total_km / extra_hours follow Summary Sheet
     sync_from_summary: bool = True
+    include_signature: bool = True
 
     # Bill fields (auto-populated from Summary Sheet if sync_from_summary=True, else manual)
     working_days: float = 22.0

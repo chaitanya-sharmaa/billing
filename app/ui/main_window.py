@@ -307,6 +307,7 @@ class MainWindow(QMainWindow):
             vehicle_config=vehicle.vehicle_config if vehicle else "",
             form_id=client.default_form_id if client else "",
             sync_from_summary=True,
+            include_signature=company.show_signature,
             working_days=0.0,
             monthly_rate=vehicle.monthly_rate if vehicle else 29500.0,
             base_days=vehicle.base_days if vehicle else 26,

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
 import sqlite3
 from pathlib import Path
-from typing import List, Optional
+from typing import Iterator, List, Optional
 
 from app.models import (
     ClientPreset,
@@ -29,7 +30,7 @@ class BillingDatabase:
         self._seed_defaults_if_empty()
 
     def _migrate(self) -> None:
-        """v1: give existing databases the built-in signature if none was set."""
+        """Apply incremental schema migrations safely for existing user databases."""
         with self._connect() as conn:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             if version < 1:
@@ -38,12 +39,35 @@ class BillingDatabase:
                     "WHERE signature_image_path = ''"
                 )
                 conn.execute("PRAGMA user_version = 1")
+            if version < 2:
+                co_cols = {
+                    r["name"]
+                    for r in conn.execute("PRAGMA table_info(company_profile)").fetchall()
+                }
+                if "show_signature" not in co_cols:
+                    conn.execute(
+                        "ALTER TABLE company_profile ADD COLUMN show_signature INTEGER NOT NULL DEFAULT 1"
+                    )
+                rec_cols = {
+                    r["name"]
+                    for r in conn.execute("PRAGMA table_info(monthly_records)").fetchall()
+                }
+                if "include_signature" not in rec_cols:
+                    conn.execute(
+                        "ALTER TABLE monthly_records ADD COLUMN include_signature INTEGER NOT NULL DEFAULT 1"
+                    )
+                conn.execute("PRAGMA user_version = 2")
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextlib.contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -63,7 +87,8 @@ class BillingDatabase:
                     default_cgst_rate REAL NOT NULL DEFAULT 9.0,
                     default_sgst_rate REAL NOT NULL DEFAULT 9.0,
                     default_igst_rate REAL NOT NULL DEFAULT 18.0,
-                    signature_image_path TEXT NOT NULL DEFAULT '',
+                    signature_image_path TEXT NOT NULL DEFAULT 'builtin',
+                    show_signature INTEGER NOT NULL DEFAULT 1,
                     next_bill_seq INTEGER NOT NULL DEFAULT 64
                 );
 
@@ -111,6 +136,7 @@ class BillingDatabase:
                     vehicle_config TEXT NOT NULL DEFAULT '',
                     form_id TEXT NOT NULL DEFAULT '',
                     sync_from_summary INTEGER NOT NULL DEFAULT 1,
+                    include_signature INTEGER NOT NULL DEFAULT 1,
                     working_days REAL NOT NULL DEFAULT 0,
                     monthly_rate REAL NOT NULL DEFAULT 29500.0,
                     base_days INTEGER NOT NULL DEFAULT 26,
@@ -150,8 +176,8 @@ class BillingDatabase:
                         id, name, short_name, address_line1, address_line2,
                         table_address_line1, table_address_line2, gstin, hsn_code, pan,
                         default_cgst_rate, default_sgst_rate, default_igst_rate,
-                        signature_image_path, next_bill_seq
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        signature_image_path, show_signature, next_bill_seq
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         1,
@@ -168,6 +194,7 @@ class BillingDatabase:
                         p.default_sgst_rate,
                         p.default_igst_rate,
                         p.signature_image_path,
+                        int(p.show_signature),
                         p.next_bill_seq,
                     ),
                 )
@@ -264,7 +291,9 @@ class BillingDatabase:
     def get_company_profile(self) -> CompanyProfile:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM company_profile WHERE id = 1").fetchone()
-            return CompanyProfile(**dict(row))
+            d = dict(row)
+            d["show_signature"] = bool(d.get("show_signature", 1))
+            return CompanyProfile(**d)
 
     def save_company_profile(self, profile: CompanyProfile) -> None:
         with self._connect() as conn:
@@ -275,7 +304,7 @@ class BillingDatabase:
                     table_address_line1 = ?, table_address_line2 = ?,
                     gstin = ?, hsn_code = ?, pan = ?,
                     default_cgst_rate = ?, default_sgst_rate = ?, default_igst_rate = ?,
-                    signature_image_path = ?, next_bill_seq = ?
+                    signature_image_path = ?, show_signature = ?, next_bill_seq = ?
                 WHERE id = 1
                 """,
                 (
@@ -292,6 +321,7 @@ class BillingDatabase:
                     profile.default_sgst_rate,
                     profile.default_igst_rate,
                     profile.signature_image_path,
+                    int(profile.show_signature),
                     profile.next_bill_seq,
                 ),
             )
@@ -458,6 +488,7 @@ class BillingDatabase:
         except Exception:
             summary_rows = build_default_month_rows(d["year"], d["month"])
         d["sync_from_summary"] = bool(d["sync_from_summary"])
+        d["include_signature"] = bool(d.get("include_signature", 1))
         d["use_fs_diff"] = bool(d["use_fs_diff"])
         return MonthlyRecord(**d, summary_rows=summary_rows)
 
@@ -510,7 +541,7 @@ class BillingDatabase:
                     INSERT INTO monthly_records (
                         vehicle_preset_id, client_id, year, month, bill_no, bill_date,
                         location, vehicle_no, vehicle_type, vehicle_config, form_id,
-                        sync_from_summary, working_days, monthly_rate, base_days,
+                        sync_from_summary, include_signature, working_days, monthly_rate, base_days,
                         custom_per_day_rate, total_km, mileage, fuel_rate,
                         base_fuel_rate, use_fs_diff, extra_hours, extra_hour_rate,
                         no_off_amount, no_entry_amount, parking_amount,
@@ -520,7 +551,7 @@ class BillingDatabase:
                     ) VALUES (
                         ?, ?, ?, ?, ?, ?,
                         ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?,
                         ?, ?, ?, ?,
                         ?, ?, ?, ?,
                         ?, ?, ?,
@@ -542,6 +573,7 @@ class BillingDatabase:
                         record.vehicle_config,
                         record.form_id,
                         int(record.sync_from_summary),
+                        int(record.include_signature),
                         record.working_days,
                         record.monthly_rate,
                         record.base_days,
@@ -577,7 +609,7 @@ class BillingDatabase:
                     vehicle_preset_id = ?, client_id = ?, year = ?, month = ?,
                     bill_no = ?, bill_date = ?, location = ?, vehicle_no = ?,
                     vehicle_type = ?, vehicle_config = ?, form_id = ?,
-                    sync_from_summary = ?, working_days = ?, monthly_rate = ?,
+                    sync_from_summary = ?, include_signature = ?, working_days = ?, monthly_rate = ?,
                     base_days = ?, custom_per_day_rate = ?, total_km = ?,
                     mileage = ?, fuel_rate = ?, base_fuel_rate = ?, use_fs_diff = ?,
                     extra_hours = ?, extra_hour_rate = ?, no_off_amount = ?,
@@ -600,6 +632,7 @@ class BillingDatabase:
                     record.vehicle_config,
                     record.form_id,
                     int(record.sync_from_summary),
+                    int(record.include_signature),
                     record.working_days,
                     record.monthly_rate,
                     record.base_days,

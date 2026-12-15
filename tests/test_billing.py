@@ -203,10 +203,15 @@ class BillingAppTests(unittest.TestCase):
             self.assertTrue(pdf_path.exists())
             self.assertGreater(pdf_path.stat().st_size, 5000)
 
-            # Render PNG previews
+            # Render PNG previews (with and without signature toggle)
             bill_png = render_page_to_png(tmp / "bill.png", loaded, company, clients[0], page="bill")
+            loaded.include_signature = False
+            bill_nosig_png = render_page_to_png(tmp / "bill_nosig.png", loaded, company, clients[0], page="bill")
+            loaded.include_signature = True
             sum_png = render_page_to_png(tmp / "summary.png", loaded, company, clients[0], page="summary")
             self.assertTrue(bill_png.exists() and bill_png.stat().st_size > 5000)
+            self.assertTrue(bill_nosig_png.exists() and bill_nosig_png.stat().st_size > 5000)
+            self.assertNotEqual(bill_png.read_bytes(), bill_nosig_png.read_bytes())
             self.assertTrue(sum_png.exists() and sum_png.stat().st_size > 5000)
 
             # Export Excel workbook

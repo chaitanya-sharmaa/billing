@@ -593,11 +593,12 @@ def draw_bill_page(
         int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop),
         "Authorised Signature",
     )
-    _draw_signature_image(
-        painter,
-        company.signature_image_path,
-        QRectF(x_amt + 8, y + 30, c_amt - 16, h_bottom - 38),
-    )
+    if record.include_signature:
+        _draw_signature_image(
+            painter,
+            company.signature_image_path,
+            QRectF(x_amt + 8, y + 30, c_amt - 16, h_bottom - 38),
+        )
     y += h_bottom
 
     # Outer bold table frame
@@ -753,11 +754,12 @@ def draw_summary_page(
     )
 
     # Optional signature / stamp in bottom area
-    _draw_signature_image(
-        painter,
-        company.signature_image_path,
-        QRectF(x0 + 420, fy + 54, 240, 95),
-    )
+    if record.include_signature:
+        _draw_signature_image(
+            painter,
+            company.signature_image_path,
+            QRectF(x0 + 420, fy + 54, 240, 95),
+        )
 
     painter.restore()
 

@@ -272,6 +272,11 @@ class PresetsTab(QWidget):
         sig_desc.setStyleSheet("color: #475569; font-size: 12px;")
         sig_lay.addWidget(sig_desc)
 
+        self.co_show_sig = QCheckBox("Print Signature && Stamp by Default")
+        self.co_show_sig.setChecked(True)
+        self.co_show_sig.setStyleSheet("font-weight: 600; color: #0f172a;")
+        sig_lay.addWidget(self.co_show_sig)
+
         self.co_sig_path = QLineEdit()
         self.co_sig_path.setReadOnly(True)
         sig_lay.addWidget(self.co_sig_path)
@@ -344,6 +349,7 @@ class PresetsTab(QWidget):
         self.co_igst.setValue(p.default_igst_rate)
         self.co_next_seq.setValue(p.next_bill_seq)
         self.co_sig_path.setText(p.signature_image_path)
+        self.co_show_sig.setChecked(p.show_signature)
         self._refresh_sig_preview(p.signature_image_path)
 
     def _on_vehicle_selected(self, row: int) -> None:
@@ -511,6 +517,7 @@ class PresetsTab(QWidget):
             default_sgst_rate=self.co_sgst.value(),
             default_igst_rate=self.co_igst.value(),
             signature_image_path=self.co_sig_path.text().strip(),
+            show_signature=self.co_show_sig.isChecked(),
             next_bill_seq=self.co_next_seq.value(),
         )
         self.db.save_company_profile(profile)
