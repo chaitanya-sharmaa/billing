@@ -6,7 +6,14 @@ if not exist ".venv\Scripts\pip.exe" python -m venv .venv
 ".venv\Scripts\python.exe" tools\make_logo.py || goto :fail
 ".venv\Scripts\pyinstaller.exe" --noconfirm --clean --windowed --onedir ^
   --name SaiYatraCargoBilling --icon assets\app.ico ^
-  --add-data "assets;assets" main.py || goto :fail
+  --add-data "assets;assets" ^
+  --exclude-module PIL --exclude-module tkinter --exclude-module unittest --exclude-module pydoc ^
+  --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.QtPdf ^
+  --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtSvg ^
+  --exclude-module PySide6.QtWebEngineCore main.py || goto :fail
+rem Drop software OpenGL (~20 MB) and Qt translations - not needed for this app
+del /q "dist\SaiYatraCargoBilling\_internal\PySide6\opengl32sw.dll" 2>nul
+rmdir /s /q "dist\SaiYatraCargoBilling\_internal\PySide6\translations" 2>nul
 
 set ISCC=
 if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
