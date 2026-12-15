@@ -25,7 +25,7 @@ class CompanyProfile:
     default_cgst_rate: float = 9.0
     default_sgst_rate: float = 9.0
     default_igst_rate: float = 18.0
-    signature_image_path: str = ""
+    signature_image_path: str = "builtin"  # 'builtin' = signature taken from the user's sheet
     next_bill_seq: int = 64
 
 

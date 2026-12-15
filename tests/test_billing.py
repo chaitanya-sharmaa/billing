@@ -149,6 +149,9 @@ class BillingAppTests(unittest.TestCase):
             clients = db.list_clients()
             vehicles = db.list_vehicles()
             self.assertEqual(company.name, "SAI YATRA CARGO SERVICES")
+            self.assertEqual(company.signature_image_path, "builtin")
+            from app.resources import resolve_signature
+            self.assertTrue(Path(resolve_signature("builtin")).exists())
             self.assertEqual(len(clients), 1)
             self.assertEqual(len(vehicles), 2)
 

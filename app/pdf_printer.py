@@ -30,6 +30,7 @@ from app.calculations import (
     to_decimal,
 )
 from app.models import ClientPreset, CompanyProfile, MonthlyRecord
+from app.resources import resolve_signature
 
 PrintMode = Literal["bill", "summary", "both"]
 
@@ -83,7 +84,7 @@ def _draw_signature_image(
 ) -> None:
     if not image_path:
         return
-    p = Path(image_path)
+    p = Path(resolve_signature(image_path))
     if not p.exists():
         return
     pixmap = QPixmap(str(p))

@@ -25,7 +25,19 @@ class BillingDatabase:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
+        self._migrate()
         self._seed_defaults_if_empty()
+
+    def _migrate(self) -> None:
+        """v1: give existing databases the built-in signature if none was set."""
+        with self._connect() as conn:
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version < 1:
+                conn.execute(
+                    "UPDATE company_profile SET signature_image_path = 'builtin' "
+                    "WHERE signature_image_path = ''"
+                )
+                conn.execute("PRAGMA user_version = 1")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path))

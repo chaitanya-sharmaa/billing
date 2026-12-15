@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from app.database import BillingDatabase
 from app.models import ClientPreset, CompanyProfile, VehiclePreset
+from app.resources import BUILTIN_SIGNATURE, resolve_signature
 
 
 def _dspin(max_val: float = 9_999_999.0, decimals: int = 2) -> QDoubleSpinBox:
@@ -264,8 +265,8 @@ class PresetsTab(QWidget):
         sig_lay.addWidget(sig_title)
 
         sig_desc = QLabel(
-            "Upload a transparent PNG or clean JPG of your stamp & signature to print it "
-            "automatically in the 'Authorised Signature' box. Leave empty to sign by hand."
+            "Your signature & stamp from the original sheet is used by default and prints in the "
+            "'Authorised Signature' box. You can upload another PNG/JPG, or remove it to sign by hand."
         )
         sig_desc.setWordWrap(True)
         sig_desc.setStyleSheet("color: #475569; font-size: 12px;")
@@ -286,9 +287,13 @@ class PresetsTab(QWidget):
         sbtns = QHBoxLayout()
         btn_browse = QPushButton("Choose Image...")
         btn_browse.clicked.connect(self._browse_signature)
-        btn_clear = QPushButton("Clear")
+        btn_clear = QPushButton("Remove")
         btn_clear.clicked.connect(self._clear_signature)
+        btn_default = QPushButton("Use Sheet Signature")
+        btn_default.setToolTip("Use the signature & stamp taken from your original sheet")
+        btn_default.clicked.connect(self._use_builtin_signature)
         sbtns.addWidget(btn_browse)
+        sbtns.addWidget(btn_default)
         sbtns.addWidget(btn_clear)
         sig_lay.addLayout(sbtns)
         sig_lay.addStretch()
@@ -527,7 +532,12 @@ class PresetsTab(QWidget):
         self.co_sig_path.clear()
         self._refresh_sig_preview("")
 
+    def _use_builtin_signature(self) -> None:
+        self.co_sig_path.setText(BUILTIN_SIGNATURE)
+        self._refresh_sig_preview(BUILTIN_SIGNATURE)
+
     def _refresh_sig_preview(self, path: str) -> None:
+        path = resolve_signature(path)
         if path and Path(path).exists():
             pm = QPixmap(path)
             if not pm.isNull():
