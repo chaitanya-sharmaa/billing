@@ -115,7 +115,7 @@ class PresetsTab(QWidget):
         form.addRow("Vehicle No. *", self.v_no)
         form.addRow("Vehicle Type (e.g. EECO)", self.v_type)
         form.addRow("Vehicle Config", self.v_config)
-        form.addRow("Location (e.g. D C T)", self.v_loc)
+        form.addRow("Location", self.v_loc)
         form.addRow("Default Client", self.v_client)
         form.addRow("Monthly Fixed Rate (Rs)", self.v_monthly)
         form.addRow("Standard Base Days", self.v_base_days)
