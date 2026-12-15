@@ -198,11 +198,6 @@ class MainWindow(QMainWindow):
         self.sp_year.setValue(dt.date.today().year)
         self.sp_year.valueChanged.connect(self._on_selector_changed)
         row2.addWidget(self.sp_year)
-
-        self.btn_load = QPushButton("Load / New Month")
-        self.btn_load.setObjectName("accentBtn")
-        self.btn_load.clicked.connect(self._load_or_create_for_selection)
-        row2.addWidget(self.btn_load)
         row2.addStretch()
         top_outer.addLayout(row2)
 
@@ -294,7 +289,6 @@ class MainWindow(QMainWindow):
         self.lbl_brand.setText(t["brand"])
         self.lbl_veh.setText(t["vehicle"])
         self.lbl_month.setText(t["month"])
-        self.btn_load.setText(t["load_month"])
         self.btn_preview.setText(t["preview"])
         self.btn_print.setText(t["print_now"])
         self.btn_export.setText(t["export"])

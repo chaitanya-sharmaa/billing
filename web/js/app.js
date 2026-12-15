@@ -111,7 +111,6 @@ function applyLanguage(lang) {
   $("txt-brand").textContent = t.brand;
   $("lbl-vehicle").textContent = t.vehicle;
   $("lbl-month").textContent = t.month;
-  $("btn-load-month").textContent = t.load;
   $("btn-preview-both").textContent = t.preview;
   $("btn-print-now").textContent = t.print;
   $("btn-lang").textContent = t.langBtn;
@@ -732,7 +731,6 @@ function bindEvents() {
 
   // Top bar actions + Auto-Load on dropdown change
   const switchMonth = async () => { await flushAutoSave(); loadOrCreateForSelection(); };
-  $("btn-load-month").onclick = switchMonth;
   $("top-vehicle").onchange = switchMonth;
   $("top-month").onchange = switchMonth;
   $("top-year").onchange = switchMonth;
