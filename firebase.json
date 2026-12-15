@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "web/firestore.rules"
+  },
+  "hosting": {
+    "public": "web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "CLOUD_SETUP.md",
+      "firestore.rules"
+    ]
+  }
+}
