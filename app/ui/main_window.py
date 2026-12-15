@@ -160,13 +160,13 @@ class MainWindow(QMainWindow):
         # Font size A- / A+ and Hindi / English toggle
         self.btn_font_dec = QPushButton("A-")
         self.btn_font_dec.setToolTip("Smaller text")
-        self.btn_font_dec.setFixedWidth(40)
+        self.btn_font_dec.setStyleSheet("padding: 6px 10px;")
         self.btn_font_dec.clicked.connect(lambda: self._adjust_font(-1))
         row1.addWidget(self.btn_font_dec)
 
         self.btn_font_inc = QPushButton("A+")
         self.btn_font_inc.setToolTip("Larger text")
-        self.btn_font_inc.setFixedWidth(42)
+        self.btn_font_inc.setStyleSheet("padding: 6px 10px;")
         self.btn_font_inc.clicked.connect(lambda: self._adjust_font(1))
         row1.addWidget(self.btn_font_inc)
 

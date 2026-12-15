@@ -269,13 +269,13 @@ class BillEditorTab(QWidget):
         right_scroll.setWidgetResizable(True)
         right_scroll.setFrameShape(QFrame.Shape.NoFrame)
         right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        right_scroll.setMinimumWidth(315)
-        right_scroll.setMaximumWidth(400)
+        right_scroll.setMinimumWidth(370)
+        right_scroll.setMaximumWidth(440)
 
         right_card = QFrame()
         right_card.setObjectName("card")
         right_lay = QVBoxLayout(right_card)
-        right_lay.setContentsMargins(14, 10, 14, 10)
+        right_lay.setContentsMargins(14, 10, 20, 10)
         right_lay.setSpacing(6)
 
         title = QLabel("Live Bill Summary")

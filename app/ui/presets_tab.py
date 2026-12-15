@@ -298,21 +298,25 @@ class PresetsTab(QWidget):
         )
         sig_lay.addWidget(self.sig_preview)
 
-        sbtns = QHBoxLayout()
+        sbtns1 = QHBoxLayout()
         btn_browse = QPushButton("Choose Image...")
         btn_browse.clicked.connect(self._browse_signature)
         btn_clear = QPushButton("Remove")
+        btn_clear.setObjectName("dangerBtn")
         btn_clear.clicked.connect(self._clear_signature)
+        sbtns1.addWidget(btn_browse)
+        sbtns1.addWidget(btn_clear)
+        sig_lay.addLayout(sbtns1)
+
         btn_default = QPushButton("Use Sheet Signature")
         btn_default.setToolTip("Use the signature & stamp taken from your original sheet")
         btn_default.clicked.connect(self._use_builtin_signature)
-        sbtns.addWidget(btn_browse)
-        sbtns.addWidget(btn_default)
-        sbtns.addWidget(btn_clear)
-        sig_lay.addLayout(sbtns)
+        sig_lay.addWidget(btn_default)
         sig_lay.addStretch()
 
-        lay.addWidget(_wrap_scroll(sig_card), stretch=1)
+        sig_scroll = _wrap_scroll(sig_card)
+        sig_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        lay.addWidget(sig_scroll, stretch=1)
         return page
 
     # ==============================================================
