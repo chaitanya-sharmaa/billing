@@ -31,7 +31,7 @@ let previewMode = "both";
 let autoSaveTimer = null;
 let isDirty = false;
 let currentLang = localStorage.getItem("sai_yatra_lang") || "en";
-let currentFont = Number(localStorage.getItem("sai_yatra_font") || 15);
+let currentFont = Number(localStorage.getItem("sai_yatra_font") || 16);
 
 const UI_TEXT = {
   en: {
@@ -99,7 +99,7 @@ async function flushAutoSave() {
 }
 
 function applyFontSize(px) {
-  currentFont = Math.max(12, Math.min(20, px));
+  currentFont = Math.max(13, Math.min(22, px));
   document.documentElement.style.setProperty("--app-font", `${currentFont}px`);
   localStorage.setItem("sai_yatra_font", String(currentFont));
 }

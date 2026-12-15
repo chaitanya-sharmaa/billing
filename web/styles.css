@@ -14,10 +14,11 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: "Segoe UI", "Nirmala UI", "Calibri", system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI", "Nirmala UI", "Arial", system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
-  font-size: var(--app-font, 15px);
+  font-size: var(--app-font, 16px);
+  line-height: 1.45;
 }
 
 /* --- Top Bar --- */
@@ -190,7 +191,7 @@ table.grid th {
   top: 0;
   z-index: 2;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 table.grid td input {
   width: 100%;
@@ -224,7 +225,7 @@ td.calc-col { background: #f8fafc; font-weight: 700; }
 @media (max-width: 720px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field.span-2 { grid-column: span 2; }
-.field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.field label { font-size: 14px; font-weight: 700; color: #1e293b; }
 .inline-row { display: flex; gap: 6px; align-items: center; }
 .inline-row > input { flex: 1; min-width: 0; }
 .calc-hint { font-size: 12px; font-weight: 700; color: var(--blue-dark); align-self: end; padding-bottom: 6px; }
@@ -237,7 +238,7 @@ td.calc-col { background: #f8fafc; font-weight: 700; }
 .sync-bar label { font-weight: 700; color: #065f46; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .sync-bar.manual label { color: #92400e; }
 
-.summary-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+.summary-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14.5px; }
 .summary-row.bold { font-weight: 800; font-size: 14px; border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 4px; }
 .grand-total { font-size: 26px; font-weight: 800; color: var(--blue-dark); margin: 4px 0; }
 .words-box {

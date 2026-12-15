@@ -1,10 +1,10 @@
 """Clean, high-contrast, senior-friendly Windows desktop stylesheet with dynamic font scaling."""
 
 
-def build_stylesheet(font_size: int = 15) -> str:
-    """Return QSS stylesheet scaled cleanly around `font_size` (default 15px for easy reading)."""
-    fs = max(12, min(20, int(font_size)))
-    fs_sm = max(11, fs - 1)
+def build_stylesheet(font_size: int = 16) -> str:
+    """Return high-contrast QSS stylesheet scaled cleanly around `font_size` (default 16px)."""
+    fs = max(13, min(22, int(font_size)))
+    fs_sm = max(13, fs - 1)
     fs_title = fs + 1
     fs_grand = fs + 11
 
@@ -12,7 +12,7 @@ def build_stylesheet(font_size: int = 15) -> str:
 QMainWindow, QWidget {{
     background-color: #f4f6f9;
     color: #0f172a;
-    font-family: "Segoe UI", "Nirmala UI", "Calibri", sans-serif;
+    font-family: "Segoe UI", "Nirmala UI", "Arial", sans-serif;
     font-size: {fs}px;
 }}
 
@@ -215,4 +215,4 @@ QCheckBox {{
 """
 
 
-APP_STYLESHEET = build_stylesheet(15)
+APP_STYLESHEET = build_stylesheet(16)

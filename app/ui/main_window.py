@@ -64,7 +64,7 @@ class MainWindow(QMainWindow):
         self._dirty = False
         self._suppress_autoload = False
         self._lang = "en"
-        self._font_size = 15
+        self._font_size = 16
         self._vehicles: List[VehiclePreset] = []
 
         self._autosave_timer = QTimer(self)
@@ -280,7 +280,7 @@ class MainWindow(QMainWindow):
         self._load_or_create_for_selection()
 
     def _adjust_font(self, delta: int) -> None:
-        self._font_size = max(12, min(20, self._font_size + delta))
+        self._font_size = max(13, min(22, self._font_size + delta))
         app = QApplication.instance()
         if app is not None:
             app.setStyleSheet(build_stylesheet(self._font_size))
