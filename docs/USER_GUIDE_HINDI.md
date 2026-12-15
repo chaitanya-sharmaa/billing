@@ -6,7 +6,7 @@
 
 यह हल्का Windows डेस्कटॉप ऐप आपकी रोज़ की **Summary Sheet** भरने, अपने आप **Monthly Bill / Invoice** बनाने, और एक क्लिक में **Print / PDF / Excel** निकालने के लिए बनाया गया है।
 
-- **Windows Installer डाउनलोड करें (`.exe`):** [SaiYatraCargoBilling_Setup_1.0.0.exe](../releases/SaiYatraCargoBilling_Setup_1.0.0.exe)
+- **Windows Installer डाउनलोड करें (`.zip` — आसान डाउनलोड):** [Direct Download ZIP](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.zip) *(या [Direct EXE](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.exe))*
 - **Web Version (ऑनलाइन / मोबाइल + फ्री Cloud Sync गाइड):** [web/CLOUD_SETUP.md](../web/CLOUD_SETUP.md)
 - **हिंदी वीडियो गाइड देखें:** [SaiYatraCargoBilling_Hindi_Runbook.mp4](SaiYatraCargoBilling_Hindi_Runbook.mp4)
 - **English Guide:** [README.md](../README.md)
@@ -17,8 +17,9 @@
 
 दूसरे कंप्यूटर पर Python या Excel होने की ज़रूरत नहीं है।
 
-1. **[SaiYatraCargoBilling_Setup_1.0.0.exe](../releases/SaiYatraCargoBilling_Setup_1.0.0.exe)** डाउनलोड करें।
-2. उस फ़ाइल पर डबल-क्लिक करें और **Next → Next → Install → Finish** दबाएं।
+1. **[SaiYatraCargoBilling_Setup_1.0.0.zip](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.zip)** डाउनलोड करें → उस पर राइट-क्लिक करके **Extract All** करें → अंदर वाली `SaiYatraCargoBilling_Setup_1.0.0.exe` पर डबल-क्लिक करें।
+   - *अगर Chrome/Edge डाउनलोड रोके*, तो डाउनलोड के पास **`...` → Keep → Keep anyway** पर क्लिक करें।
+2. फिर **Next → Next → Install → Finish** दबाएं।
    - *अगर Windows नीले रंग की चेतावनी ("Windows protected your PC") दिखाए*, तो **More info → Run anyway** पर क्लिक करें।
    - **Create a desktop shortcut** पर टिक लगा रहने दें ताकि डेस्कटॉप पर आइकन बन जाए।
 3. डेस्कटॉप से **Sai Yatra Cargo Service Billing** ऐप खोलें।
