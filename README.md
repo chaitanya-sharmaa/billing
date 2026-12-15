@@ -8,7 +8,7 @@ A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automati
 
 - **हिंदी में गाइड पढ़ें (Hindi Written Guide with Screenshots):** [docs/USER_GUIDE_HINDI.md](docs/USER_GUIDE_HINDI.md)
 - **हिंदी वीडियो गाइड देखें (Hindi Video Runbook):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
-- **Download Windows Installer (`.zip` — Recommended for Chrome/Edge):** [Direct Download ZIP](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.zip) *(or [Direct EXE](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.exe))*
+- **Download Windows Installer (`v1.1.0` `.zip` — Recommended for Chrome/Edge):** [Direct Download ZIP](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip) *(or [Direct EXE](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.exe))* · [Changelog](CHANGELOG.md)
 - **Web Version + Free Cloud Sync Setup (GitHub Pages + Firebase):** [web/CLOUD_SETUP.md](web/CLOUD_SETUP.md)
 
 ---
@@ -17,7 +17,7 @@ A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automati
 
 No Python or Excel is needed on the target PC.
 
-1. Download **[SaiYatraCargoBilling_Setup_1.0.0.zip](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.0.0.zip)**, right-click → **Extract All**, and double-click `SaiYatraCargoBilling_Setup_1.0.0.exe`.
+1. Download **[SaiYatraCargoBilling_Setup_1.1.0.zip](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip)**, right-click → **Extract All**, and double-click `SaiYatraCargoBilling_Setup_1.1.0.exe`.
    - *If Chrome/Edge warns about the download*, click the arrow / **`...`** next to the download → **Keep → Keep anyway**.
 2. Click **Next → Next → Install → Finish**.
    - *If Windows shows "Windows protected your PC"*, click **More info → Run anyway** (normal for unsigned installers).

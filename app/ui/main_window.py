@@ -52,6 +52,7 @@ from app.ui.i18n import UI_TEXT
 from app.ui.presets_tab import PresetsTab
 from app.ui.styles import build_stylesheet
 from app.ui.summary_tab import SummarySheetTab
+from app.version import APP_VERSION
 
 
 class MainWindow(QMainWindow):
@@ -225,7 +226,9 @@ class MainWindow(QMainWindow):
         # Status bar
         self.status = QStatusBar()
         self.setStatusBar(self.status)
-        lbl_copy = QLabel("© 2026 Chaitanya Sharma · Sai Yatra Cargo Services (Personal Use Only)")
+        lbl_copy = QLabel(
+            f"v{APP_VERSION}  ·  © 2026 Chaitanya Sharma · Sai Yatra Cargo Services (Personal Use Only)"
+        )
         lbl_copy.setStyleSheet("color: #64748b; font-size: 12px; padding-right: 8px;")
         self.status.addPermanentWidget(lbl_copy)
         self.status.showMessage(f"Database: {self.db.db_path}")
