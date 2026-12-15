@@ -49,7 +49,7 @@ const UI_TEXT = {
     tab_history: "3. Saved Bills & History",
     tab_settings: "4. Vehicles, Clients & Settings",
     next_bill: "Next: Open Monthly Bill →",
-    adv: "▸ More / Rate & GST Settings (Rarely Changed)",
+    adv: "Rate & GST Settings",
   },
   hi: {
     brand: "साई यात्रा कार्गो बिलिंग",
@@ -66,7 +66,7 @@ const UI_TEXT = {
     tab_history: "3. पुराने बिल (History)",
     tab_settings: "4. सेटिंग्स (Settings)",
     next_bill: "अगला: महीने का बिल खोलें →",
-    adv: "▸ रेट और GST सेटिंग्स (कम बदलती हैं)",
+    adv: "रेट और GST सेटिंग्स",
   },
 };
 

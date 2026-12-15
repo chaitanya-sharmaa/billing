@@ -180,10 +180,10 @@ class BillEditorTab(QWidget):
 
         left_col.addWidget(calc_group)
 
-        # --- Collapsible Advanced Rates & GST (hidden by default for Simple Mode!) ---
-        self.btn_toggle_adv = QPushButton(UI_TEXT["en"]["more_rates_show"])
+        # --- Rate & GST Settings (open by default so nothing is hidden) ---
+        self.btn_toggle_adv = QPushButton(UI_TEXT["en"]["more_rates_hide"])
         self.btn_toggle_adv.setCheckable(True)
-        self.btn_toggle_adv.setChecked(False)
+        self.btn_toggle_adv.setChecked(True)
         self.btn_toggle_adv.setStyleSheet("text-align: left; padding: 8px 12px; color: #1d4ed8;")
         self.btn_toggle_adv.toggled.connect(self._on_toggle_advanced)
         left_col.addWidget(self.btn_toggle_adv)
@@ -257,7 +257,7 @@ class BillEditorTab(QWidget):
         adv_grid.addWidget(QLabel("IGST %"), 7, 2)
         adv_grid.addWidget(self.sp_igst, 7, 3)
 
-        self.adv_group.setVisible(False)
+        self.adv_group.setVisible(True)
         left_col.addWidget(self.adv_group)
         left_col.addStretch()
 
