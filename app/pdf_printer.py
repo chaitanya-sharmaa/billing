@@ -714,43 +714,16 @@ def draw_summary_page(
     painter.setPen(Qt.GlobalColor.black)
     painter.setFont(f_foot)
 
-    fs_diff_val = ""
-    if record.use_fs_diff:
-        diff = to_decimal(record.fuel_rate) - to_decimal(record.base_fuel_rate)
-        fs_diff_val = f"  ({format_qty(to_decimal(record.fuel_rate))} - {format_qty(to_decimal(record.base_fuel_rate))} = {format_qty(diff)})"
-
-    painter.drawText(QRectF(x0 + 10, fy, 200, 24), int(Qt.AlignmentFlag.AlignLeft), "FS DIFF =")
     painter.drawText(
-        QRectF(x0 + 270, fy, 360, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
-        f"CURRENT RATE - BASE RATE{fs_diff_val}",
-    )
-
-    painter.drawText(
-        QRectF(x0 + 10, fy + 26, 200, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
-        "CALCULATION",
-    )
-    mileage_info = ""
-    if record.mileage and record.mileage > 0 and totals.total_km > 0:
-        litres = to_decimal(totals.total_km) / to_decimal(record.mileage)
-        mileage_info = f"  ({totals.total_km} / {format_qty(to_decimal(record.mileage))} = {litres:.2f})"
-    painter.drawText(
-        QRectF(x0 + 270, fy + 26, 360, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
-        f"TOTAL KM / MILEAGE{mileage_info}",
-    )
-
-    painter.drawText(
-        QRectF(x0 + 625, fy + 26, 240, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
-        f"TOTAL K.M -    {totals.total_km}",
-    )
-
-    painter.drawText(
-        QRectF(x0 + 10, fy + 52, 260, 24),
+        QRectF(x0 + 10, fy, 260, 24),
         int(Qt.AlignmentFlag.AlignLeft),
         f"TOTAL DAYS -     {totals.working_days}",
+    )
+
+    painter.drawText(
+        QRectF(x0 + 625, fy, 240, 24),
+        int(Qt.AlignmentFlag.AlignLeft),
+        f"TOTAL K.M -    {totals.total_km}",
     )
 
     # Optional signature / stamp in bottom area
@@ -758,7 +731,7 @@ def draw_summary_page(
         _draw_signature_image(
             painter,
             company.signature_image_path,
-            QRectF(x0 + 420, fy + 54, 240, 95),
+            QRectF(x0 + 420, fy + 24, 240, 95),
         )
 
     painter.restore()

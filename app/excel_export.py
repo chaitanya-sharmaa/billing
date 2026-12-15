@@ -340,12 +340,8 @@ def export_to_excel(
         ws2.cell(tot_r, col).alignment = center
         ws2.cell(tot_r, col).border = box_border
 
-    ws2.cell(tot_r + 2, 1, "FS DIFF =").font = f_bold
-    ws2.cell(tot_r + 2, 3, "CURRENT RATE - BASE RATE").font = f_bold
-    ws2.cell(tot_r + 3, 1, "CALCULATION").font = f_bold
-    ws2.cell(tot_r + 3, 3, "TOTAL KM / MILEAGE").font = f_bold
-    ws2.cell(tot_r + 3, 6, f"TOTAL K.M - {totals.total_km}").font = f_bold
-    ws2.cell(tot_r + 4, 1, f"TOTAL DAYS - {totals.working_days}").font = f_bold
+    ws2.cell(tot_r + 2, 1, f"TOTAL DAYS - {totals.working_days}").font = f_bold
+    ws2.cell(tot_r + 2, 6, f"TOTAL K.M - {totals.total_km}").font = f_bold
 
     wb.save(str(out))
     return out
