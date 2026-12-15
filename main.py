@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from app.database import BillingDatabase
@@ -12,20 +14,27 @@ from app.ui.main_window import MainWindow
 from app.ui.styles import APP_STYLESHEET
 
 
+def resource_path(relative: str) -> Path:
+    """Resolve bundled resources both from source and from a PyInstaller build."""
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / relative
+
+
 def get_data_dir() -> Path:
-    """Store the SQLite database alongside the exe/script in a 'data' folder."""
+    """Per-user data folder (works when installed under Program Files)."""
     if getattr(sys, "frozen", False):
-        base = Path(sys.executable).resolve().parent
+        root = os.environ.get("LOCALAPPDATA") or str(Path.home())
+        data_dir = Path(root) / "SaiYatraCargoBilling" / "data"
     else:
-        base = Path(__file__).resolve().parent
-    data_dir = base / "data"
+        data_dir = Path(__file__).resolve().parent / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     return data_dir
 
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Cargo Billing Studio")
+    app.setApplicationName("Sai Yatra Cargo Service Billing")
+    app.setWindowIcon(QIcon(str(resource_path("assets/app.ico"))))
     app.setStyle("Fusion")
     app.setStyleSheet(APP_STYLESHEET)
 

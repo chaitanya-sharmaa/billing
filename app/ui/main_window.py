@@ -61,7 +61,7 @@ class MainWindow(QMainWindow):
         self._dirty = False
         self._vehicles: List[VehiclePreset] = []
 
-        self.setWindowTitle("Sai Yatra Cargo — Billing & Summary Sheet App")
+        self.setWindowTitle("Sai Yatra Cargo Service Billing")
         self.resize(1260, 820)
         self.setMinimumSize(1024, 680)
 
@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
         top_lay.setContentsMargins(14, 10, 14, 10)
         top_lay.setSpacing(8)
 
-        brand = QLabel("Cargo Billing Studio")
+        brand = QLabel("Sai Yatra Cargo Service Billing")
         brand.setStyleSheet("font-size: 16px; font-weight: 800; color: #1d4ed8;")
         top_lay.addWidget(brand)
         top_lay.addSpacing(10)
@@ -373,7 +373,7 @@ class MainWindow(QMainWindow):
         star = " *" if self._dirty else ""
         rec = self.current_record
         self.setWindowTitle(
-            f"Sai Yatra Cargo — {rec.vehicle_no or 'New Bill'} "
+            f"Sai Yatra Cargo Service Billing — {rec.vehicle_no or 'New Bill'} "
             f"({calendar.month_abbr[rec.month]} {rec.year}){star}"
         )
 

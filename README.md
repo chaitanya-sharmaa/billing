@@ -25,7 +25,10 @@ A Windows desktop application (Python + PySide6 + SQLite) built to automate fill
 5. **Tab 3 — Saved Bills & History**: Search, reopen, reprint, or click **Copy to Next Month**.
 6. **Tab 4 — Vehicles, Clients & Settings**: Add more vehicles with custom rates/mileages, add clients, edit GSTIN/HSN/PAN, or upload an optional **Authorised Signature / Stamp** image.
 
-## Building a Standalone Windows `.exe`
-If you want to run this on another Windows PC without Python installed:
-- Double-click **`Build_Windows_EXE.bat`**.
-- It builds `dist\CargoBillingApp\CargoBillingApp.exe`, which you can copy to any Windows PC or pin to the Desktop/Start Menu.
+## Windows Installer
+Double-click **`Build_Installer.bat`** (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)). It generates the logo, builds the app with PyInstaller and produces
+`installer_output\SaiYatraCargoBilling_Setup_1.0.0.exe` — a normal Windows setup wizard with Start Menu / Desktop shortcuts and an uninstaller.
+No Python is needed on the target PC. When installed, your data is stored per-user in `%LOCALAPPDATA%\SaiYatraCargoBilling\data\billing.db`
+(it is kept when you uninstall or upgrade).
+
+The logo is drawn by `tools/make_logo.py` (outputs in `assets/`).
