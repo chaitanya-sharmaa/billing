@@ -129,9 +129,9 @@ export class BillingStore {
     }
     try {
       const [{ initializeApp }, authMod, fsMod] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"),
       ]);
       const app = initializeApp(cfg);
       this._auth = authMod.getAuth(app);
