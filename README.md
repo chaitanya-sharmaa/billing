@@ -9,6 +9,7 @@ A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automati
 - **हिंदी में गाइड पढ़ें (Hindi Written Guide with Screenshots):** [docs/USER_GUIDE_HINDI.md](docs/USER_GUIDE_HINDI.md)
 - **हिंदी वीडियो गाइड देखें (Hindi Video Runbook):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
 - **Download Windows Installer (`.exe`):** [releases/SaiYatraCargoBilling_Setup_1.0.0.exe](releases/SaiYatraCargoBilling_Setup_1.0.0.exe)
+- **Web Version + Free Cloud Sync Setup (GitHub Pages + Firebase):** [web/CLOUD_SETUP.md](web/CLOUD_SETUP.md)
 
 ---
 

@@ -7,6 +7,7 @@
 यह हल्का Windows डेस्कटॉप ऐप आपकी रोज़ की **Summary Sheet** भरने, अपने आप **Monthly Bill / Invoice** बनाने, और एक क्लिक में **Print / PDF / Excel** निकालने के लिए बनाया गया है।
 
 - **Windows Installer डाउनलोड करें (`.exe`):** [SaiYatraCargoBilling_Setup_1.0.0.exe](../releases/SaiYatraCargoBilling_Setup_1.0.0.exe)
+- **Web Version (ऑनलाइन / मोबाइल + फ्री Cloud Sync गाइड):** [web/CLOUD_SETUP.md](../web/CLOUD_SETUP.md)
 - **हिंदी वीडियो गाइड देखें:** [SaiYatraCargoBilling_Hindi_Runbook.mp4](SaiYatraCargoBilling_Hindi_Runbook.mp4)
 - **English Guide:** [README.md](../README.md)
 

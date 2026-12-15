@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Yatra Cargo Service Billing</title>
+  <link rel="icon" type="image/png" href="assets/logo_mark.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Workspace Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo_mark.png" alt="Logo" />
+      <span>Sai Yatra Cargo Service Billing</span>
+    </div>
+
+    <div class="topbar-group">
+      <label for="top-vehicle">Vehicle:</label>
+      <select id="top-vehicle" style="min-width:165px;"></select>
+
+      <label for="top-month">Month:</label>
+      <select id="top-month"></select>
+      <input id="top-year" type="number" min="2020" max="2050" style="width:76px;" />
+
+      <button id="btn-load-month" class="btn">Load / New Month</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="topbar-group">
+      <button id="btn-save" class="btn btn-success">Save</button>
+      <button id="btn-preview-both" class="btn btn-primary">Print Preview</button>
+      <button id="btn-print-now" class="btn">Print / PDF</button>
+      <button id="btn-cloud" class="cloud-pill" title="Cloud Sync & Login">Local Mode · Connect Cloud</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Main Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="summary">1. Daily Summary Sheet</button>
+      <button class="tab-btn" data-tab="bill">2. Monthly Bill / Invoice</button>
+      <button class="tab-btn" data-tab="history">3. Saved Bills &amp; History</button>
+      <button class="tab-btn" data-tab="settings">4. Vehicles, Clients &amp; Settings</button>
+    </nav>
+
+    <!-- TAB 1: DAILY SUMMARY SHEET -->
+    <section id="tab-summary" class="tab-panel active">
+      <div class="toolbar-row">
+        <strong id="summary-banner" style="font-size:14.5px;">SUMMARY SHEET</strong>
+        <div class="spacer"></div>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="cb-auto-carry" checked />
+          Auto-fill next day's Opening KM
+        </label>
+        <button id="btn-fill-times" class="btn btn-sm">Fill Default Times (8.45–19.00)</button>
+        <button id="btn-reset-month" class="btn btn-sm btn-danger">Reset Month</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th style="width:95px;">DATE</th>
+              <th>OPENING KM</th>
+              <th>CLOSING KM</th>
+              <th style="width:90px;">TOTAL K.M.</th>
+              <th>OPENING TIME</th>
+              <th>CLOSING TIME</th>
+              <th>TOTAL HRS / REMARK</th>
+              <th style="width:82px;">ROW</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi" id="kpi-days">Total Working Days: 0</div>
+        <div class="kpi" id="kpi-km">Total KM: 0</div>
+        <div class="kpi" id="kpi-sundays">Sundays Worked: 0</div>
+        <div class="kpi" id="kpi-hrs">Extra Hours: 0</div>
+        <span class="warn-text" id="kpi-warn"></span>
+        <div class="spacer"></div>
+        <span style="color:#64748b;font-size:12px;">Tip: Type Opening KM on a Sunday to mark it EXTRA automatically.</span>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONTHLY BILL / INVOICE -->
+    <section id="tab-bill" class="tab-panel">
+      <div class="bill-layout">
+        <div>
+          <div id="sync-bar" class="sync-bar">
+            <label>
+              <input type="checkbox" id="cb-sync-summary" checked />
+              Auto-fill Working Days, Total KM &amp; Extra Hours from Daily Summary Sheet
+            </label>
+            <button id="btn-sync-now" class="btn btn-sm">Sync Now</button>
+          </div>
+
+          <div class="card">
+            <h3>Invoice Details</h3>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label>Bill No.</label>
+                <div class="inline-row">
+                  <input type="text" id="b-bill-no" />
+                  <button id="btn-next-bill-no" class="btn btn-sm">Auto Next #</button>
+                </div>
+              </div>
+              <div class="field span-2">
+                <label>Bill Date (DD-MM-YYYY)</label>
+                <input type="text" id="b-bill-date" />
+              </div>
+              <div class="field span-2">
+                <label>Client</label>
+                <select id="b-client"></select>
+              </div>
+              <div class="field span-2">
+                <label>Location</label>
+                <input type="text" id="b-location" />
+              </div>
+              <div class="field span-2">
+                <label>Vehicle No.</label>
+                <input type="text" id="b-veh-no" />
+              </div>
+              <div class="field">
+                <label>Vehicle Type</label>
+                <input type="text" id="b-veh-type" />
+              </div>
+              <div class="field">
+                <label>Form ID</label>
+                <input type="text" id="b-form-id" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Working Days, Fuel / KM &amp; Extra Hours</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>Working Days</label>
+                <input type="number" step="0.5" id="b-working-days" />
+              </div>
+              <div class="field">
+                <label>Monthly Rate (Rs)</label>
+                <input type="number" step="0.01" id="b-monthly-rate" />
+              </div>
+              <div class="field">
+                <label>Base Days</label>
+                <input type="number" min="1" max="31" id="b-base-days" />
+              </div>
+              <div class="calc-hint" id="hint-day-calc"></div>
+
+              <div class="field">
+                <label>Total KM</label>
+                <input type="number" step="1" id="b-total-km" />
+              </div>
+              <div class="field">
+                <label>Mileage (KM/Unit)</label>
+                <input type="number" step="0.01" min="0.01" id="b-mileage" />
+              </div>
+              <div class="field">
+                <label>Fuel Rate (Rs)</label>
+                <input type="number" step="0.01" id="b-fuel-rate" />
+              </div>
+              <div class="calc-hint" id="hint-km-calc"></div>
+
+              <div class="field span-2">
+                <label style="display:flex;align-items:center;gap:5px;">
+                  <input type="checkbox" id="b-use-fs-diff" /> Use FS Diff (Current - Base Fuel Rate)
+                </label>
+                <input type="number" step="0.01" id="b-base-fuel" placeholder="Base Fuel Rate" />
+              </div>
+              <div class="field">
+                <label>Extra Hours</label>
+                <input type="number" step="0.5" id="b-extra-hrs" />
+              </div>
+              <div class="field">
+                <label>Rate / Hour (Rs)</label>
+                <input type="number" step="0.01" id="b-extra-rate" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Additional Charges &amp; GST</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>NO OFF (Rs)</label>
+                <input type="number" step="0.01" id="b-no-off" />
+              </div>
+              <div class="field">
+                <label>NO ENTRY PERMISSION (Rs)</label>
+                <input type="number" step="0.01" id="b-no-entry" />
+              </div>
+              <div class="field">
+                <label>PARKING (Rs)</label>
+                <input type="number" step="0.01" id="b-parking" />
+              </div>
+              <div class="field">
+                <label>Other Amount (Rs)</label>
+                <input type="number" step="0.01" id="b-other-amt" />
+              </div>
+              <div class="field span-2">
+                <label>Other Charge Label (blank to hide)</label>
+                <input type="text" id="b-other-label" placeholder="Optional extra line label" />
+              </div>
+              <div class="field span-2">
+                <label>GST Type</label>
+                <select id="b-tax-mode">
+                  <option value="CGST_SGST">CGST + SGST (Intra-State)</option>
+                  <option value="IGST">IGST (Inter-State)</option>
+                  <option value="NONE">No GST</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>CGST %</label>
+                <input type="number" step="0.01" id="b-cgst" />
+              </div>
+              <div class="field">
+                <label>SGST %</label>
+                <input type="number" step="0.01" id="b-sgst" />
+              </div>
+              <div class="field">
+                <label>IGST %</label>
+                <input type="number" step="0.01" id="b-igst" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Bill Summary Card -->
+        <aside class="card" style="position:sticky; top:66px;">
+          <h3>Live Bill Summary</h3>
+          <div id="live-period" style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;"></div>
+
+          <div class="summary-row"><span>Working Days:</span><strong id="s-work">0.00</strong></div>
+          <div class="summary-row"><span>KM / Fuel:</span><strong id="s-km">0.00</strong></div>
+          <div class="summary-row"><span>Extra Hours:</span><strong id="s-extra">0.00</strong></div>
+          <div class="summary-row"><span>No Off:</span><strong id="s-no-off">0.00</strong></div>
+          <div class="summary-row"><span>No Entry Permission:</span><strong id="s-no-entry">0.00</strong></div>
+          <div class="summary-row"><span>Parking:</span><strong id="s-parking">0.00</strong></div>
+          <div class="summary-row"><span>Other:</span><strong id="s-other">0.00</strong></div>
+          <div class="summary-row bold"><span>Total Without GST:</span><span id="s-subtotal">0.00</span></div>
+          <div class="summary-row"><span>CGST:</span><strong id="s-cgst">0.00</strong></div>
+          <div class="summary-row"><span>SGST:</span><strong id="s-sgst">0.00</strong></div>
+          <div class="summary-row"><span>IGST:</span><strong id="s-igst">0.00</strong></div>
+
+          <div style="border-top:1px solid #94a3b8;margin-top:8px;padding-top:8px;">
+            <div style="font-size:12px;font-weight:700;color:#475569;">Total Amount With GST (Rounded)</div>
+            <div class="grand-total" id="s-grand">Rs. 0</div>
+            <div class="words-box" id="s-words">Zero Rupees</div>
+          </div>
+
+          <label class="sig-toggle">
+            <input type="checkbox" id="cb-include-sig" checked />
+            Include Signature &amp; Stamp on Print
+          </label>
+
+          <div class="btn-stack">
+            <button id="btn-prev-bill-only" class="btn">Print Preview (Bill Only)</button>
+            <button id="btn-prev-summary-only" class="btn">Print Preview (Summary Sheet Only)</button>
+            <button id="btn-prev-both-card" class="btn btn-primary">Print Preview (Bill + Summary Sheet)</button>
+            <div class="btn-row-2">
+              <button id="btn-print-card" class="btn btn-success">Print / PDF</button>
+              <button id="btn-save-card" class="btn">Save Bill</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED BILLS & HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="toolbar-row">
+        <input type="text" id="history-search" placeholder="Search by Bill No, Vehicle No, Location..." style="min-width:260px;flex:1;" />
+        <button id="btn-export-backup" class="btn btn-sm">Download Backup (JSON)</button>
+        <button id="btn-import-backup" class="btn btn-sm">Restore Backup</button>
+        <input type="file" id="file-import-backup" accept=".json" style="display:none;" />
+      </div>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Bill No</th>
+              <th>Month</th>
+              <th>Vehicle No</th>
+              <th>Location</th>
+              <th>Days</th>
+              <th>Total KM</th>
+              <th>Total With GST</th>
+              <th>Updated</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: VEHICLES, CLIENTS & SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="toolbar-row">
+        <button class="btn btn-primary subtab-btn" data-subtab="vehicles">Vehicles &amp; Rate Presets</button>
+        <button class="btn subtab-btn" data-subtab="clients">Clients</button>
+        <button class="btn subtab-btn" data-subtab="company">Company Profile &amp; Signature</button>
+      </div>
+
+      <!-- Subtab: Vehicles -->
+      <div id="subtab-vehicles" class="subtab-panel">
+        <div class="split-2">
+          <div>
+            <div class="list-box" id="veh-list"></div>
+            <div class="toolbar-row" style="margin-top:8px;">
+              <button id="btn-add-veh" class="btn btn-sm">+ Add Vehicle</button>
+              <button id="btn-del-veh" class="btn btn-sm btn-danger">Delete</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Vehicle Rate Preset</h3>
+            <div class="form-grid">
+              <div class="field span-2"><label>Vehicle No. *</label><input type="text" id="v-no" /></div>
+              <div class="field"><label>Vehicle Type</label><input type="text" id="v-type" /></div>
+              <div class="field"><label>Location</label><input type="text" id="v-loc" /></div>
+              <div class="field span-2"><label>Default Client</label><select id="v-client"></select></div>
+              <div class="field"><label>Monthly Rate (Rs)</label><input type="number" step="0.01" id="v-monthly" /></div>
+              <div class="field"><label>Base Days</label><input type="number" id="v-base-days" /></div>
+              <div class="field"><label>Mileage</label><input type="number" step="0.01" id="v-mileage" /></div>
+              <div class="field"><label>Fuel Rate (Rs)</label><input type="number" step="0.01" id="v-fuel" /></div>
+              <div class="field"><label>Extra Hr Rate (Rs)</label><input type="number" step="0.01" id="v-hr-rate" /></div>
+              <div class="field"><label>Default NO OFF</label><input type="number" step="0.01" id="v-no-off" /></div>
+              <div class="field span-2"><label>Default NO ENTRY PERMISSION</label><input type="number" step="0.01" id="v-no-entry" /></div>
+              <div class="field span-2"><label>Default PARKING</label><input type="number" step="0.01" id="v-parking" /></div>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button id="btn-save-veh" class="btn btn-primary">Save Vehicle Preset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab: Clients -->
+      <div id="subtab-clients" class="subtab-panel" style="display:none;">
+        <div class="split-2">
+          <div>
+            <div class="list-box" id="cli-list"></div>
+            <div class="toolbar-row" style="margin-top:8px;">
+              <button id="btn-add-cli" class="btn btn-sm">+ Add Client</button>
+              <button id="btn-del-cli" class="btn btn-sm btn-danger">Delete</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Client Details</h3>
+            <div class="form-grid">
+              <div class="field span-2"><label>Client Name *</label><input type="text" id="c-name" /></div>
+              <div class="field span-2"><label>Header Name (M/S ...)</label><input type="text" id="c-header" /></div>
+              <div class="field span-2"><label>Client GSTIN</label><input type="text" id="c-gstin" /></div>
+              <div class="field"><label>Default Form ID</label><input type="text" id="c-form-id" /></div>
+              <div class="field">
+                <label>Default GST Type</label>
+                <select id="c-tax-mode">
+                  <option value="CGST_SGST">CGST + SGST</option>
+                  <option value="IGST">IGST</option>
+                  <option value="NONE">No GST</option>
+                </select>
+              </div>
+              <div class="field span-2"><label>Address Line 1</label><input type="text" id="c-addr1" /></div>
+              <div class="field span-2"><label>Address Line 2</label><input type="text" id="c-addr2" /></div>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button id="btn-save-cli" class="btn btn-primary">Save Client</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab: Company & Signature -->
+      <div id="subtab-company" class="subtab-panel" style="display:none;">
+        <div class="bill-layout">
+          <div class="card">
+            <h3>Company Profile</h3>
+            <div class="form-grid">
+              <div class="field span-2"><label>Company Header Title</label><input type="text" id="co-name" /></div>
+              <div class="field span-2"><label>Company Name (in GST box)</label><input type="text" id="co-short" /></div>
+              <div class="field span-2"><label>Header Address Line 1</label><input type="text" id="co-addr1" /></div>
+              <div class="field span-2"><label>Header Address Line 2 (City &amp; Mobile)</label><input type="text" id="co-addr2" /></div>
+              <div class="field span-2"><label>GST Box Address Line 1</label><input type="text" id="co-taddr1" /></div>
+              <div class="field span-2"><label>GST Box Address Line 2</label><input type="text" id="co-taddr2" /></div>
+              <div class="field span-2"><label>Company GSTIN</label><input type="text" id="co-gstin" /></div>
+              <div class="field"><label>HSN Code</label><input type="text" id="co-hsn" /></div>
+              <div class="field"><label>PAN Number</label><input type="text" id="co-pan" /></div>
+              <div class="field"><label>Default CGST %</label><input type="number" step="0.01" id="co-cgst" /></div>
+              <div class="field"><label>Default SGST %</label><input type="number" step="0.01" id="co-sgst" /></div>
+              <div class="field"><label>Default IGST %</label><input type="number" step="0.01" id="co-igst" /></div>
+              <div class="field"><label>Next Bill Sequence #</label><input type="number" id="co-seq" /></div>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button id="btn-save-co" class="btn btn-primary">Save Company Profile</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Signature &amp; Stamp</h3>
+            <p style="font-size:12px;color:#475569;margin-top:0;">
+              Your signature from the original sheet is included by default. You can toggle it ON/OFF per bill or change the default below.
+            </p>
+            <label class="sig-toggle">
+              <input type="checkbox" id="co-show-sig" checked />
+              Print Signature &amp; Stamp by Default
+            </label>
+            <div class="sig-preview-box" id="co-sig-preview">No signature</div>
+            <div class="toolbar-row">
+              <button id="btn-sig-upload" class="btn btn-sm">Upload Image...</button>
+              <button id="btn-sig-builtin" class="btn btn-sm">Use Sheet Signature</button>
+              <button id="btn-sig-remove" class="btn btn-sm btn-danger">Remove</button>
+              <input type="file" id="file-sig-upload" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Print Preview Modal -->
+  <div id="modal-preview" class="modal-backdrop">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>A4 Print Preview</h2>
+        <div class="topbar-group">
+          <button id="btn-modal-print" class="btn btn-success">Print / Save as PDF</button>
+          <button id="btn-close-preview" class="btn">Close</button>
+        </div>
+      </div>
+      <div id="preview-pages" style="background:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Login Modal -->
+  <div id="modal-cloud" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Cloud Sync &amp; Login (Free Firebase)</h2>
+        <button id="btn-close-cloud" class="btn btn-sm">Close</button>
+      </div>
+      <div id="cloud-status-box" style="margin-bottom:12px;font-size:13px;"></div>
+
+      <div id="cloud-auth-section" style="display:none;">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Email</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Password (min 6 characters)</label>
+          <input type="password" id="auth-pass" placeholder="••••••••" />
+        </div>
+        <div class="toolbar-row">
+          <button id="btn-signin" class="btn btn-primary">Sign In</button>
+          <button id="btn-signup" class="btn">Create Account</button>
+        </div>
+      </div>
+
+      <div id="cloud-signedin-section" style="display:none;">
+        <p id="signedin-email" style="font-weight:700;color:#065f46;"></p>
+        <p style="font-size:12.5px;color:#475569;">All bills, vehicles, clients, and settings sync automatically to your private Firebase cloud database.</p>
+        <button id="btn-signout" class="btn btn-danger">Sign Out</button>
+      </div>
+
+      <details style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
+        <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Connect / Change Firebase Config (Free Setup)</summary>
+        <p style="font-size:12px;color:#475569;">
+          Paste your Firebase web config JSON from Firebase Console → Project Settings → Your Apps → Web app.
+          See <code>web/CLOUD_SETUP.md</code> for the 5-minute step-by-step guide (English + Hindi).
+        </p>
+        <textarea id="fb-config-input" rows="6" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <div class="toolbar-row" style="margin-top:8px;">
+          <button id="btn-save-fb-cfg" class="btn btn-primary btn-sm">Save &amp; Connect Firebase</button>
+          <button id="btn-clear-fb-cfg" class="btn btn-sm btn-danger">Disconnect (Use Local Only)</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Hidden Print Container (visible only during @media print) -->
+  <div id="print-root"></div>
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
