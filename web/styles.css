@@ -86,6 +86,8 @@ input:disabled, select:disabled {
 .btn-primary:hover { background: var(--blue-dark); }
 .btn-success { background: var(--green); border-color: var(--green-dark); color: #fff; }
 .btn-success:hover { background: var(--green-dark); }
+.btn-accent { background: #ea580c; border-color: #c2410c; color: #fff; }
+.btn-accent:hover { background: #c2410c; }
 .btn-danger { color: #b91c1c; border-color: #fca5a5; }
 .btn-danger:hover { background: #fef2f2; }
 .btn-sm { padding: 4px 9px; font-size: 12px; }

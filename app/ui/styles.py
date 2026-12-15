@@ -116,6 +116,16 @@ QPushButton#successBtn:hover {
     background-color: #047857;
 }
 
+QPushButton#accentBtn {
+    background-color: #ea580c;
+    border: 1px solid #c2410c;
+    color: #ffffff;
+}
+
+QPushButton#accentBtn:hover {
+    background-color: #c2410c;
+}
+
 QPushButton#dangerBtn {
     background-color: #ffffff;
     border: 1px solid #fca5a5;

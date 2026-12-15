@@ -166,6 +166,7 @@ class MainWindow(QMainWindow):
         row2.addWidget(self.sp_year)
 
         self.btn_load = QPushButton("Load / New Month")
+        self.btn_load.setObjectName("accentBtn")
         self.btn_load.clicked.connect(self._load_or_create_for_selection)
         row2.addWidget(self.btn_load)
         row2.addStretch()
