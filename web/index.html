@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <!-- Top Workspace Bar -->
   <header class="topbar">
@@ -61,6 +63,8 @@
         <button id="btn-fill-times" class="btn btn-sm">Fill Default Times (8.45–19.00)</button>
         <button id="btn-reset-month" class="btn btn-sm btn-danger">Reset Month</button>
       </div>
+
+      <div id="no-data-banner" style="display:none;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:6px;padding:8px 12px;color:#92400e;font-weight:700;margin-bottom:10px;"></div>
 
       <div class="table-wrap">
         <table class="grid">
@@ -281,7 +285,8 @@
     <!-- TAB 3: SAVED BILLS & HISTORY -->
     <section id="tab-history" class="tab-panel">
       <div class="toolbar-row">
-        <input type="text" id="history-search" placeholder="Search by Bill No, Vehicle No, Location..." style="min-width:260px;flex:1;" />
+        <input type="text" id="history-search" placeholder="Search by Bill No, Vehicle No, Location..."
+          style="min-width:260px;flex:1;" />
         <button id="btn-export-backup" class="btn btn-sm">Download Backup (JSON)</button>
         <button id="btn-import-backup" class="btn btn-sm">Restore Backup</button>
         <input type="file" id="file-import-backup" accept=".json" style="display:none;" />
@@ -331,14 +336,18 @@
               <div class="field"><label>Vehicle Type</label><input type="text" id="v-type" /></div>
               <div class="field"><label>Location</label><input type="text" id="v-loc" /></div>
               <div class="field span-2"><label>Default Client</label><select id="v-client"></select></div>
-              <div class="field"><label>Monthly Rate (Rs)</label><input type="number" step="0.01" id="v-monthly" /></div>
+              <div class="field"><label>Monthly Rate (Rs)</label><input type="number" step="0.01" id="v-monthly" />
+              </div>
               <div class="field"><label>Base Days</label><input type="number" id="v-base-days" /></div>
               <div class="field"><label>Mileage</label><input type="number" step="0.01" id="v-mileage" /></div>
               <div class="field"><label>Fuel Rate (Rs)</label><input type="number" step="0.01" id="v-fuel" /></div>
-              <div class="field"><label>Extra Hr Rate (Rs)</label><input type="number" step="0.01" id="v-hr-rate" /></div>
+              <div class="field"><label>Extra Hr Rate (Rs)</label><input type="number" step="0.01" id="v-hr-rate" />
+              </div>
               <div class="field"><label>Default NO OFF</label><input type="number" step="0.01" id="v-no-off" /></div>
-              <div class="field span-2"><label>Default NO ENTRY PERMISSION</label><input type="number" step="0.01" id="v-no-entry" /></div>
-              <div class="field span-2"><label>Default PARKING</label><input type="number" step="0.01" id="v-parking" /></div>
+              <div class="field span-2"><label>Default NO ENTRY PERMISSION</label><input type="number" step="0.01"
+                  id="v-no-entry" /></div>
+              <div class="field span-2"><label>Default PARKING</label><input type="number" step="0.01" id="v-parking" />
+              </div>
             </div>
             <div style="margin-top:12px;text-align:right;">
               <button id="btn-save-veh" class="btn btn-primary">Save Vehicle Preset</button>
@@ -389,9 +398,11 @@
             <h3>Company Profile</h3>
             <div class="form-grid">
               <div class="field span-2"><label>Company Header Title</label><input type="text" id="co-name" /></div>
-              <div class="field span-2"><label>Company Name (in GST box)</label><input type="text" id="co-short" /></div>
+              <div class="field span-2"><label>Company Name (in GST box)</label><input type="text" id="co-short" />
+              </div>
               <div class="field span-2"><label>Header Address Line 1</label><input type="text" id="co-addr1" /></div>
-              <div class="field span-2"><label>Header Address Line 2 (City &amp; Mobile)</label><input type="text" id="co-addr2" /></div>
+              <div class="field span-2"><label>Header Address Line 2 (City &amp; Mobile)</label><input type="text"
+                  id="co-addr2" /></div>
               <div class="field span-2"><label>GST Box Address Line 1</label><input type="text" id="co-taddr1" /></div>
               <div class="field span-2"><label>GST Box Address Line 2</label><input type="text" id="co-taddr2" /></div>
               <div class="field span-2"><label>Company GSTIN</label><input type="text" id="co-gstin" /></div>
@@ -410,7 +421,8 @@
           <div class="card">
             <h3>Signature &amp; Stamp</h3>
             <p style="font-size:12px;color:#475569;margin-top:0;">
-              Your signature from the original sheet is included by default. You can toggle it ON/OFF per bill or change the default below.
+              Your signature from the original sheet is included by default. You can toggle it ON/OFF per bill or change
+              the default below.
             </p>
             <label class="sig-toggle">
               <input type="checkbox" id="co-show-sig" checked />
@@ -469,17 +481,20 @@
 
       <div id="cloud-signedin-section" style="display:none;">
         <p id="signedin-email" style="font-weight:700;color:#065f46;"></p>
-        <p style="font-size:12.5px;color:#475569;">All bills, vehicles, clients, and settings sync automatically to your private Firebase cloud database.</p>
+        <p style="font-size:12.5px;color:#475569;">All bills, vehicles, clients, and settings sync automatically to your
+          private Firebase cloud database.</p>
         <button id="btn-signout" class="btn btn-danger">Sign Out</button>
       </div>
 
       <details style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
-        <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Connect / Change Firebase Config (Free Setup)</summary>
+        <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">Connect / Change Firebase Config (Free Setup)
+        </summary>
         <p style="font-size:12px;color:#475569;">
           Paste your Firebase web config JSON from Firebase Console → Project Settings → Your Apps → Web app.
           See <code>web/CLOUD_SETUP.md</code> for the 5-minute step-by-step guide (English + Hindi).
         </p>
-        <textarea id="fb-config-input" rows="6" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <textarea id="fb-config-input" rows="6" style="width:100%;font-family:monospace;font-size:12px;"
+          placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
         <div class="toolbar-row" style="margin-top:8px;">
           <button id="btn-save-fb-cfg" class="btn btn-primary btn-sm">Save &amp; Connect Firebase</button>
           <button id="btn-clear-fb-cfg" class="btn btn-sm btn-danger">Disconnect (Use Local Only)</button>
@@ -494,4 +509,5 @@
 
   <script type="module" src="js/app.js"></script>
 </body>
+
 </html>

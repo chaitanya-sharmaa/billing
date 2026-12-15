@@ -122,6 +122,21 @@ function applyLanguage(lang) {
   document.querySelector('[data-tab="history"]').textContent = t.tab_history;
   document.querySelector('[data-tab="settings"]').textContent = t.tab_settings;
   setSaveStatus(isDirty);
+  updateNoDataBanner();
+}
+
+function updateNoDataBanner() {
+  const el = $("no-data-banner");
+  if (!el || !currentRecord) return;
+  if (currentRecord.id) {
+    el.style.display = "none";
+    return;
+  }
+  const lbl = `${currentRecord.vehicle_no || "Vehicle"} (${MONTH_ABBR[(currentRecord.month || 1) - 1]} ${currentRecord.year})`;
+  el.textContent = currentLang === "hi"
+    ? `डेटा उपलब्ध नहीं है: ${lbl} के लिए कोई पुराना डेटा सेव नहीं है — भरने के लिए नई खाली शीट खुली है।`
+    : `Data not available for ${lbl} — showing a blank sheet ready to fill.`;
+  el.style.display = "block";
 }
 
 const $ = (id) => document.getElementById(id);
@@ -343,6 +358,7 @@ function loadRecordIntoEditor(rec) {
   $("b-igst").value = rec.igst_rate ?? 18;
 
   renderSummaryTable();
+  updateNoDataBanner();
   applySyncUIState();
   applyTaxUIState();
   renderBillLiveSummary();
@@ -515,6 +531,7 @@ async function saveCurrentBill(silent = false) {
   }
   isDirty = false;
   setSaveStatus(false);
+  updateNoDataBanner();
   renderHistory();
   if (!silent) {
     toast(

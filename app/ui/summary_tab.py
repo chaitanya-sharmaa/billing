@@ -56,6 +56,9 @@ class SummarySheetTab(QWidget):
         self._year = 2026
         self._month = 11
         self._is_sunday_flags: List[bool] = []
+        self._lang = "en"
+        self._has_saved_data = True
+        self._active_label = ""
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -101,6 +104,16 @@ class SummarySheetTab(QWidget):
         self.btn_reset_month.clicked.connect(self._reset_month)
         top_row2.addWidget(self.btn_reset_month)
         layout.addLayout(top_row2)
+
+        # Clear notice banner when no saved data exists for selected Vehicle + Month + Year
+        self.lbl_no_data = QLabel("")
+        self.lbl_no_data.setWordWrap(True)
+        self.lbl_no_data.setStyleSheet(
+            "background-color: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 6px; "
+            "padding: 7px 12px; color: #92400e; font-weight: 700;"
+        )
+        self.lbl_no_data.setVisible(False)
+        layout.addWidget(self.lbl_no_data)
 
         # Spreadsheet Table
         self.table = QTableWidget(0, 7)
@@ -153,6 +166,7 @@ class SummarySheetTab(QWidget):
         layout.addLayout(kpi_row)
 
     def apply_language(self, lang: str) -> None:
+        self._lang = lang
         t = UI_TEXT.get(lang, UI_TEXT["en"])
         self.auto_carry_cb.setText(t["auto_carry"])
         self.btn_mark_off.setText(t["mark_off"])
@@ -160,6 +174,27 @@ class SummarySheetTab(QWidget):
         self.btn_fill_times.setText(t["fill_times"])
         self.btn_reset_month.setText(t["reset_month"])
         self.btn_next_bill.setText(t["next_bill"])
+        self._refresh_no_data_banner()
+
+    def set_data_available(self, available: bool, label: str = "") -> None:
+        self._has_saved_data = available
+        if label:
+            self._active_label = label
+        self._refresh_no_data_banner()
+
+    def _refresh_no_data_banner(self) -> None:
+        if self._has_saved_data:
+            self.lbl_no_data.setVisible(False)
+            return
+        if self._lang == "hi":
+            self.lbl_no_data.setText(
+                f"डेटा उपलब्ध नहीं है: {self._active_label} के लिए कोई पुराना डेटा सेव नहीं है — भरने के लिए नई खाली शीट खुली है।"
+            )
+        else:
+            self.lbl_no_data.setText(
+                f"Data not available for {self._active_label} — showing a blank sheet ready to fill."
+            )
+        self.lbl_no_data.setVisible(True)
 
     def load_record(self, record: MonthlyRecord) -> None:
         self._loading = True
