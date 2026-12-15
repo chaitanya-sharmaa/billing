@@ -166,8 +166,7 @@ class SummarySheetTab(QWidget):
 
     def update_header_banner(self, record: MonthlyRecord) -> None:
         self.header_info_lbl.setText(
-            f"SUMMARY SHEET  •  {record.vehicle_no}  |  Location: {record.location or '-'}  |  "
-            f"Month: {format_month_short(record.year, record.month)}"
+            f"SUMMARY SHEET  •  {record.vehicle_no}  •  {format_month_short(record.year, record.month)}"
         )
 
     def _make_item(self, text: str, editable: bool = True) -> QTableWidgetItem:

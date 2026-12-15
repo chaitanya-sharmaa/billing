@@ -55,9 +55,9 @@ class PresetsTab(QWidget):
         layout.setContentsMargins(12, 12, 12, 12)
 
         self.subtabs = QTabWidget()
-        self.subtabs.addTab(self._build_vehicles_tab(), "Vehicles & Rate Presets")
+        self.subtabs.addTab(self._build_vehicles_tab(), "Vehicles && Rate Presets")
         self.subtabs.addTab(self._build_clients_tab(), "Clients")
-        self.subtabs.addTab(self._build_company_tab(), "Company Profile & Signature")
+        self.subtabs.addTab(self._build_company_tab(), "Company Profile && Signature")
         layout.addWidget(self.subtabs)
 
         self.refresh_all()
@@ -232,7 +232,7 @@ class PresetsTab(QWidget):
         form.addRow("Company Header Title", self.co_name)
         form.addRow("Company Name (in GST box)", self.co_short)
         form.addRow("Header Address Line 1", self.co_addr1)
-        form.addRow("Header Address Line 2 (City & Mobile)", self.co_addr2)
+        form.addRow("Header Address Line 2 (City && Mobile)", self.co_addr2)
         form.addRow("GST Box Address Line 1", self.co_taddr1)
         form.addRow("GST Box Address Line 2", self.co_taddr2)
         form.addRow("Company GSTIN", self.co_gstin)

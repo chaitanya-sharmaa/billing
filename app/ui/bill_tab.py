@@ -82,7 +82,7 @@ class BillEditorTab(QWidget):
         sync_lay = QHBoxLayout(sync_card)
         sync_lay.setContentsMargins(12, 8, 12, 8)
         self.cb_sync = QCheckBox(
-            "Auto-fill Working Days, Total KM & Extra Hours from Daily Summary Sheet"
+            "Auto-fill Working Days, Total KM && Extra Hours from Daily Summary Sheet"
         )
         self.cb_sync.setChecked(True)
         self.cb_sync.setStyleSheet("font-weight: 600; color: #065f46;")
@@ -138,7 +138,7 @@ class BillEditorTab(QWidget):
         left_col.addWidget(hdr_group)
 
         # --- Working Days & KM Charges ---
-        calc_group = QGroupBox("Working Days, Fuel / KM & Extra Hours")
+        calc_group = QGroupBox("Working Days, Fuel / KM && Extra Hours")
         calc_grid = QGridLayout(calc_group)
         calc_grid.setSpacing(8)
 
@@ -204,7 +204,7 @@ class BillEditorTab(QWidget):
         left_col.addWidget(calc_group)
 
         # --- Fixed Charges & Tax ---
-        flat_group = QGroupBox("Additional Charges & GST")
+        flat_group = QGroupBox("Additional Charges && GST")
         flat_grid = QGridLayout(flat_group)
         flat_grid.setSpacing(8)
 

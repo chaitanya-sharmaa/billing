@@ -32,3 +32,7 @@ No Python is needed on the target PC. When installed, your data is stored per-us
 (it is kept when you uninstall or upgrade).
 
 The logo is drawn by `tools/make_logo.py` (outputs in `assets/`).
+
+## Download & Learn
+- **Installer:** [releases/SaiYatraCargoBilling_Setup_1.0.0.exe](releases/SaiYatraCargoBilling_Setup_1.0.0.exe) - just download and run it.
+- **Hindi video guide (all sections):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)

@@ -62,8 +62,8 @@ class MainWindow(QMainWindow):
         self._vehicles: List[VehiclePreset] = []
 
         self.setWindowTitle("Sai Yatra Cargo Service Billing")
-        self.resize(1260, 820)
-        self.setMinimumSize(1024, 680)
+        self.resize(1366, 740)
+        self.setMinimumSize(1300, 680)
 
         self._build_ui()
         self._reload_vehicle_selector()
@@ -84,13 +84,14 @@ class MainWindow(QMainWindow):
         top_lay.setSpacing(8)
 
         brand = QLabel("Sai Yatra Cargo Service Billing")
-        brand.setStyleSheet("font-size: 16px; font-weight: 800; color: #1d4ed8;")
+        brand.setStyleSheet("font-size: 14px; font-weight: 800; color: #1d4ed8;")
+        brand.setMinimumWidth(240)
         top_lay.addWidget(brand)
-        top_lay.addSpacing(10)
+        top_lay.addSpacing(2)
 
         top_lay.addWidget(QLabel("Vehicle:"))
         self.cmb_vehicle = QComboBox()
-        self.cmb_vehicle.setMinimumWidth(190)
+        self.cmb_vehicle.setMinimumWidth(165)
         top_lay.addWidget(self.cmb_vehicle)
 
         top_lay.addWidget(QLabel("Month:"))
@@ -181,8 +182,8 @@ class MainWindow(QMainWindow):
 
         self.tabs.addTab(self.summary_tab, "1. Daily Summary Sheet")
         self.tabs.addTab(self.bill_tab, "2. Monthly Bill / Invoice")
-        self.tabs.addTab(self.history_tab, "3. Saved Bills & History")
-        self.tabs.addTab(self.presets_tab, "4. Vehicles, Clients & Settings")
+        self.tabs.addTab(self.history_tab, "3. Saved Bills && History")
+        self.tabs.addTab(self.presets_tab, "4. Vehicles, Clients && Settings")
 
         tab_lay.addWidget(self.tabs)
         root.addWidget(tab_wrap, stretch=1)
