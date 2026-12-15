@@ -4,29 +4,21 @@
 
 # Sai Yatra Cargo Service Billing (`v1.1.0`) — आसान हिंदी गाइड
 
-यह आसान ऐप आपकी रोज़ की **Summary Sheet** भरने, अपने आप **Monthly Bill** बनाने, और एक क्लिक में **Print / PDF / Excel** निकालने के लिए बनाया गया है।  
-आप इसे **Windows कंप्यूटर पर इंस्टॉल** करके या **ऑनलाइन Web App (कंप्यूटर और मोबाइल दोनों पर)** इस्तेमाल कर सकते हैं।
+यह आसान Windows डेस्कटॉप ऐप आपकी रोज़ की **Summary Sheet** भरने, अपने आप **Monthly Bill** बनाने, और एक क्लिक में **Print / PDF / Excel** निकालने के लिए बनाया गया है।
 
 - **Windows Installer डाउनलोड करें (`v1.1.0` `.zip` — आसान डाउनलोड):** [Direct Download ZIP](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip) *(या [Direct EXE](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.exe))*
-- **ऑनलाइन Web App (कंप्यूटर / मोबाइल):** `https://saiyatra-billing.pages.dev` *(या [Cloud Setup Guide](../web/CLOUD_SETUP.md))*
 - **हिंदी वीडियो गाइड देखें:** [SaiYatraCargoBilling_Hindi_Runbook.mp4](SaiYatraCargoBilling_Hindi_Runbook.mp4)
 - **English Guide:** [README.md](../README.md) · **Versions:** [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
-## 1. ऐप कैसे शुरू करें?
+## 1. ऐप कैसे इंस्टॉल करें? (सिर्फ़ 1 बार)
 
-### तरीका A — Windows कंप्यूटर पर इंस्टॉल करें (सिर्फ़ 1 बार)
 1. **[SaiYatraCargoBilling_Setup_1.1.0.zip](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip)** डाउनलोड करें।
    - *अगर Chrome/Edge चेतावनी दे*, तो डाउनलोड के पास **`...` → Keep → Keep anyway** दबाएं।
 2. ZIP फ़ाइल पर राइट-क्लिक करके **Extract All** करें, फिर अंदर वाली `SaiYatraCargoBilling_Setup_1.1.0.exe` पर डबल-क्लिक करें।
    - *अगर Windows "Windows protected your PC" दिखाए*, तो **More info → Run anyway** दबाएं।
 3. **Next → Next → Install → Finish** दबाएं और Desktop से ऐप खोलें।
-
-### तरीका B — सीधे Web App में खोलें (कंप्यूटर या मोबाइल पर)
-1. Chrome/Edge में **`https://saiyatra-billing.pages.dev`** खोलें।
-2. ऊपर दाईं तरफ **Sign In to Sync** पर क्लिक करके एक बार अपने Email और Password से लॉग-इन करें।
-3. अब आप जो भी भरेंगे, वह अपने आप ऑनलाइन सेव होगा और दूसरे कंप्यूटर या मोबाइल पर भी दिखेगा।
 
 ---
 
