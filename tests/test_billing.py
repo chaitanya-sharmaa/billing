@@ -216,6 +216,12 @@ class BillingAppTests(unittest.TestCase):
             win._force_sync_summary_to_bill()
             self.assertEqual(win.bill_tab.sp_working_days.value(), 26.0)
             self.assertEqual(win.bill_tab.sp_total_km.value(), 1546.0)
+            # Regression: loading a record must not wipe vehicle no./location etc.
+            win._set_active_record(loaded)
+            self.assertEqual(win.current_record.vehicle_no, "DL1LS- 8693")
+            self.assertEqual(win.bill_tab.ed_vehicle_no.text(), "DL1LS- 8693")
+            self.assertEqual(win.current_record.location, "D C T")
+            self.assertEqual(win._collect_current_record().vehicle_no, "DL1LS- 8693")
             win._dirty = False  # avoid the modal "unsaved changes" prompt
             win.close()
 

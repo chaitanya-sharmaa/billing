@@ -411,6 +411,7 @@ class BillEditorTab(QWidget):
         self.cmb_client.currentIndexChanged.connect(self._on_client_changed)
 
     def set_clients(self, clients: List[ClientPreset], selected_id: Optional[int] = None) -> None:
+        was_loading = self._loading  # re-entrant: don't clear the guard set by load_record
         self._loading = True
         try:
             self._clients = clients
@@ -423,7 +424,7 @@ class BillEditorTab(QWidget):
             if clients:
                 self.cmb_client.setCurrentIndex(sel_idx)
         finally:
-            self._loading = False
+            self._loading = was_loading
 
     def load_record(self, record: MonthlyRecord, clients: List[ClientPreset]) -> None:
         self._loading = True
