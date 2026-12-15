@@ -59,6 +59,7 @@ class SummarySheetTab(QWidget):
         self._lang = "en"
         self._has_saved_data = True
         self._active_label = ""
+        self._saved_at = ""
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -176,16 +177,47 @@ class SummarySheetTab(QWidget):
         self.btn_next_bill.setText(t["next_bill"])
         self._refresh_no_data_banner()
 
-    def set_data_available(self, available: bool, label: str = "") -> None:
+    def set_data_available(
+        self, available: bool, label: str = "", saved_at: str = ""
+    ) -> None:
         self._has_saved_data = available
         if label:
             self._active_label = label
+        if saved_at or not available:
+            self._saved_at = saved_at
         self._refresh_no_data_banner()
+
+    def _format_saved_date(self, raw: str) -> str:
+        raw = (raw or "").strip()
+        if len(raw) >= 16 and raw[4] == "-" and raw[7] == "-":
+            # YYYY-MM-DD HH:MM:SS -> DD-MM-YYYY HH:MM
+            return f"{raw[8:10]}-{raw[5:7]}-{raw[0:4]} {raw[11:16]}"
+        return raw
 
     def _refresh_no_data_banner(self) -> None:
         if self._has_saved_data:
-            self.lbl_no_data.setVisible(False)
+            ts = self._format_saved_date(self._saved_at)
+            self.lbl_no_data.setStyleSheet(
+                "background-color: #ecfdf5; border: 1.5px solid #10b981; border-radius: 6px; "
+                "padding: 7px 12px; color: #065f46; font-weight: 700;"
+            )
+            if self._lang == "hi":
+                date_part = f" — अंतिम सेव: {ts}" if ts else ""
+                self.lbl_no_data.setText(
+                    f"✓ सेव किया गया डेटा दिख रहा है: {self._active_label}{date_part}"
+                )
+            else:
+                date_part = f" — Last saved: {ts}" if ts else ""
+                self.lbl_no_data.setText(
+                    f"✓ Showing saved data for {self._active_label}{date_part}"
+                )
+            self.lbl_no_data.setVisible(bool(self._active_label))
             return
+
+        self.lbl_no_data.setStyleSheet(
+            "background-color: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 6px; "
+            "padding: 7px 12px; color: #92400e; font-weight: 700;"
+        )
         if self._lang == "hi":
             self.lbl_no_data.setText(
                 f"डेटा उपलब्ध नहीं है: {self._active_label} के लिए कोई पुराना डेटा सेव नहीं है — भरने के लिए नई खाली शीट खुली है।"

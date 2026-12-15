@@ -124,14 +124,32 @@ function applyLanguage(lang) {
   updateNoDataBanner();
 }
 
+function formatSavedDate(raw) {
+  const s = String(raw || "").trim();
+  if (s.length >= 16 && s[4] === "-" && s[7] === "-") {
+    return `${s.slice(8, 10)}-${s.slice(5, 7)}-${s.slice(0, 4)} ${s.slice(11, 16)}`;
+  }
+  return s;
+}
+
 function updateNoDataBanner() {
   const el = $("no-data-banner");
   if (!el || !currentRecord) return;
+  const lbl = `${currentRecord.vehicle_no || "Vehicle"} (${MONTH_ABBR[(currentRecord.month || 1) - 1]} ${currentRecord.year})`;
   if (currentRecord.id) {
-    el.style.display = "none";
+    const ts = formatSavedDate(currentRecord.updated_at);
+    el.style.background = "#ecfdf5";
+    el.style.borderColor = "#10b981";
+    el.style.color = "#065f46";
+    el.textContent = currentLang === "hi"
+      ? `✓ सेव किया गया डेटा दिख रहा है: ${lbl}${ts ? ` — अंतिम सेव: ${ts}` : ""}`
+      : `✓ Showing saved data for ${lbl}${ts ? ` — Last saved: ${ts}` : ""}`;
+    el.style.display = "block";
     return;
   }
-  const lbl = `${currentRecord.vehicle_no || "Vehicle"} (${MONTH_ABBR[(currentRecord.month || 1) - 1]} ${currentRecord.year})`;
+  el.style.background = "#fffbeb";
+  el.style.borderColor = "#f59e0b";
+  el.style.color = "#92400e";
   el.textContent = currentLang === "hi"
     ? `डेटा उपलब्ध नहीं है: ${lbl} के लिए कोई पुराना डेटा सेव नहीं है — भरने के लिए नई खाली शीट खुली है।`
     : `Data not available for ${lbl} — showing a blank sheet ready to fill.`;

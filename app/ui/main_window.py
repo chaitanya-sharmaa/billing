@@ -415,7 +415,9 @@ class MainWindow(QMainWindow):
             self.bill_tab.load_record(record, clients)
             self.summary_tab.load_record(record)
             label = f"{record.vehicle_no or 'Vehicle'} ({calendar.month_abbr[record.month]} {record.year})"
-            self.summary_tab.set_data_available(record.id is not None, label)
+            self.summary_tab.set_data_available(
+                record.id is not None, label, record.updated_at or ""
+            )
             self._dirty = False
             self.lbl_save_status.setText(UI_TEXT[self._lang]["saved"])
             self._update_window_title()
@@ -487,7 +489,8 @@ class MainWindow(QMainWindow):
 
         self._dirty = False
         self._autosave_timer.stop()
-        self.summary_tab.set_data_available(True)
+        label = f"{rec.vehicle_no or 'Vehicle'} ({calendar.month_abbr[rec.month]} {rec.year})"
+        self.summary_tab.set_data_available(True, label, rec.updated_at or "")
         self.lbl_save_status.setText(UI_TEXT[self._lang]["saved"])
         self._update_window_title()
         self.history_tab.refresh()
