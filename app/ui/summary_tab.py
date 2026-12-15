@@ -61,41 +61,44 @@ class SummarySheetTab(QWidget):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(10)
 
-        # Header info + helper buttons
-        top_row = QHBoxLayout()
+        # Header info + helper buttons (2 compact rows so nothing clips on 1024px monitors)
+        top_row1 = QHBoxLayout()
         self.header_info_lbl = QLabel("SUMMARY SHEET")
-        self.header_info_lbl.setStyleSheet("font-size: 15px; font-weight: 700; color: #0f172a;")
-        top_row.addWidget(self.header_info_lbl)
-        top_row.addStretch()
+        self.header_info_lbl.setStyleSheet("font-size: 14px; font-weight: 700; color: #0f172a;")
+        top_row1.addWidget(self.header_info_lbl)
+        top_row1.addStretch()
 
         self.auto_carry_cb = QCheckBox("Auto-fill next day's Opening KM")
         self.auto_carry_cb.setToolTip(
             "When you enter Closing KM, automatically fill the next working day's blank Opening KM."
         )
         self.auto_carry_cb.setChecked(True)
-        top_row.addWidget(self.auto_carry_cb)
+        top_row1.addWidget(self.auto_carry_cb)
+        layout.addLayout(top_row1)
 
+        top_row2 = QHBoxLayout()
         self.btn_mark_off = QPushButton("Mark Row OFF / SUNDAY")
         self.btn_mark_off.clicked.connect(self._mark_selected_off)
-        top_row.addWidget(self.btn_mark_off)
+        top_row2.addWidget(self.btn_mark_off)
 
         self.btn_mark_work = QPushButton("Mark Row Working")
         self.btn_mark_work.clicked.connect(self._mark_selected_working)
-        top_row.addWidget(self.btn_mark_work)
+        top_row2.addWidget(self.btn_mark_work)
 
         self.btn_fill_times = QPushButton("Fill Default Times (8.45–19.00)")
         self.btn_fill_times.setToolTip(
             "Fill 8.45 / 19.00 on working rows that have KM entered but blank times."
         )
         self.btn_fill_times.clicked.connect(self._fill_default_times)
-        top_row.addWidget(self.btn_fill_times)
+        top_row2.addWidget(self.btn_fill_times)
+
+        top_row2.addStretch()
 
         self.btn_reset_month = QPushButton("Reset Month")
         self.btn_reset_month.setObjectName("dangerBtn")
         self.btn_reset_month.clicked.connect(self._reset_month)
-        top_row.addWidget(self.btn_reset_month)
-
-        layout.addLayout(top_row)
+        top_row2.addWidget(self.btn_reset_month)
+        layout.addLayout(top_row2)
 
         # Spreadsheet Table
         self.table = QTableWidget(0, 7)

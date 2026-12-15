@@ -62,8 +62,8 @@ class MainWindow(QMainWindow):
         self._vehicles: List[VehiclePreset] = []
 
         self.setWindowTitle("Sai Yatra Cargo Service Billing")
-        self.resize(1366, 740)
-        self.setMinimumSize(1300, 680)
+        self.setMinimumSize(800, 560)
+        self.resize(1240, 720)
 
         self._build_ui()
         self._reload_vehicle_selector()
@@ -76,46 +76,24 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # --- Top Workspace Bar ---
+        # --- Top Workspace Bar (2 compact rows so it fits even 1024x768 old monitors) ---
         top_bar = QFrame()
         top_bar.setObjectName("topBar")
-        top_lay = QHBoxLayout(top_bar)
-        top_lay.setContentsMargins(14, 10, 14, 10)
-        top_lay.setSpacing(8)
+        top_outer = QVBoxLayout(top_bar)
+        top_outer.setContentsMargins(12, 8, 12, 8)
+        top_outer.setSpacing(6)
 
+        row1 = QHBoxLayout()
+        row1.setSpacing(8)
         brand = QLabel("Sai Yatra Cargo Service Billing")
-        brand.setStyleSheet("font-size: 14px; font-weight: 800; color: #1d4ed8;")
-        brand.setMinimumWidth(240)
-        top_lay.addWidget(brand)
-        top_lay.addSpacing(2)
-
-        top_lay.addWidget(QLabel("Vehicle:"))
-        self.cmb_vehicle = QComboBox()
-        self.cmb_vehicle.setMinimumWidth(165)
-        top_lay.addWidget(self.cmb_vehicle)
-
-        top_lay.addWidget(QLabel("Month:"))
-        self.cmb_month = QComboBox()
-        for m in range(1, 13):
-            self.cmb_month.addItem(calendar.month_name[m], m)
-        self.cmb_month.setCurrentIndex(dt.date.today().month - 1)
-        top_lay.addWidget(self.cmb_month)
-
-        self.sp_year = QSpinBox()
-        self.sp_year.setRange(2020, 2050)
-        self.sp_year.setValue(dt.date.today().year)
-        top_lay.addWidget(self.sp_year)
-
-        self.btn_load = QPushButton("Load / New Month")
-        self.btn_load.clicked.connect(self._load_or_create_for_selection)
-        top_lay.addWidget(self.btn_load)
-
-        top_lay.addStretch()
+        brand.setStyleSheet("font-size: 15px; font-weight: 800; color: #1d4ed8;")
+        row1.addWidget(brand)
+        row1.addStretch()
 
         self.btn_save = QPushButton("Save (Ctrl+S)")
         self.btn_save.setObjectName("successBtn")
         self.btn_save.clicked.connect(self._save_current_record)
-        top_lay.addWidget(self.btn_save)
+        row1.addWidget(self.btn_save)
 
         # Print Preview dropdown button
         self.btn_preview = QPushButton("Print Preview ▾")
@@ -131,7 +109,7 @@ class MainWindow(QMainWindow):
         preview_menu.addAction(act_prev_bill)
         preview_menu.addAction(act_prev_sum)
         self.btn_preview.setMenu(preview_menu)
-        top_lay.addWidget(self.btn_preview)
+        row1.addWidget(self.btn_preview)
 
         # Direct Print dropdown
         self.btn_print = QPushButton("Print ▾")
@@ -146,7 +124,7 @@ class MainWindow(QMainWindow):
         print_menu.addAction(act_pr_bill)
         print_menu.addAction(act_pr_sum)
         self.btn_print.setMenu(print_menu)
-        top_lay.addWidget(self.btn_print)
+        row1.addWidget(self.btn_print)
 
         # Export dropdown (PDF / Excel)
         self.btn_export = QPushButton("Export ▾")
@@ -165,7 +143,33 @@ class MainWindow(QMainWindow):
         export_menu.addSeparator()
         export_menu.addAction(act_xlsx)
         self.btn_export.setMenu(export_menu)
-        top_lay.addWidget(self.btn_export)
+        row1.addWidget(self.btn_export)
+        top_outer.addLayout(row1)
+
+        row2 = QHBoxLayout()
+        row2.setSpacing(8)
+        row2.addWidget(QLabel("Vehicle:"))
+        self.cmb_vehicle = QComboBox()
+        self.cmb_vehicle.setMinimumWidth(165)
+        row2.addWidget(self.cmb_vehicle)
+
+        row2.addWidget(QLabel("Month:"))
+        self.cmb_month = QComboBox()
+        for m in range(1, 13):
+            self.cmb_month.addItem(calendar.month_name[m], m)
+        self.cmb_month.setCurrentIndex(dt.date.today().month - 1)
+        row2.addWidget(self.cmb_month)
+
+        self.sp_year = QSpinBox()
+        self.sp_year.setRange(2020, 2050)
+        self.sp_year.setValue(dt.date.today().year)
+        row2.addWidget(self.sp_year)
+
+        self.btn_load = QPushButton("Load / New Month")
+        self.btn_load.clicked.connect(self._load_or_create_for_selection)
+        row2.addWidget(self.btn_load)
+        row2.addStretch()
+        top_outer.addLayout(row2)
 
         root.addWidget(top_bar)
 

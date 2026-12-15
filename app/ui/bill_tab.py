@@ -253,11 +253,16 @@ class BillEditorTab(QWidget):
         scroll.setWidget(form_container)
         outer.addWidget(scroll, stretch=3)
 
-        # RIGHT SIDE: Live Summary & Quick Print Card
+        # RIGHT SIDE: Scrollable Live Summary & Quick Print Card (fits short old monitors cleanly)
+        right_scroll = QScrollArea()
+        right_scroll.setWidgetResizable(True)
+        right_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        right_scroll.setMinimumWidth(315)
+        right_scroll.setMaximumWidth(400)
+
         right_card = QFrame()
         right_card.setObjectName("card")
-        right_card.setMinimumWidth(330)
-        right_card.setMaximumWidth(400)
         right_lay = QVBoxLayout(right_card)
         right_lay.setContentsMargins(14, 10, 14, 10)
         right_lay.setSpacing(6)
@@ -374,7 +379,8 @@ class BillEditorTab(QWidget):
         btn_row.addWidget(btn_pdf)
         right_lay.addLayout(btn_row)
 
-        outer.addWidget(right_card, stretch=1)
+        right_scroll.setWidget(right_card)
+        outer.addWidget(right_scroll, stretch=1)
 
         # Wire live recalculation signals
         for widget in [
@@ -505,13 +511,13 @@ class BillEditorTab(QWidget):
         self.sp_total_km.setEnabled(not synced)
         self.sp_extra_hrs.setEnabled(not synced)
         if synced:
-            self.lbl_sync_status.setText("Linked to Daily Summary Sheet (Auto-Synced)")
+            self.lbl_sync_status.setText("Auto-Synced from Summary Sheet")
             self.lbl_sync_status.setStyleSheet(
                 "background-color: #ecfdf5; border: 1px solid #a7f3d0; "
                 "border-radius: 5px; padding: 4px 10px; color: #065f46; font-weight: 600;"
             )
         else:
-            self.lbl_sync_status.setText("Manual Override Mode (Independent of Summary Sheet)")
+            self.lbl_sync_status.setText("Manual Override Mode")
             self.lbl_sync_status.setStyleSheet(
                 "background-color: #fffbeb; border: 1px solid #fde68a; "
                 "border-radius: 5px; padding: 4px 10px; color: #92400e; font-weight: 600;"

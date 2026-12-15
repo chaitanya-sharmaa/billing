@@ -42,7 +42,17 @@ def main() -> int:
     db = BillingDatabase(db_path)
 
     window = MainWindow(db)
-    window.show()
+    screen = app.primaryScreen()
+    if screen is not None:
+        avail = screen.availableGeometry()
+        # On smaller / older desktop monitors, open maximized so all borders fit immediately
+        if avail.width() <= 1366 or avail.height() <= 768:
+            window.showMaximized()
+        else:
+            window.resize(min(1260, avail.width() - 60), min(760, avail.height() - 60))
+            window.show()
+    else:
+        window.showMaximized()
     return app.exec()
 
 
