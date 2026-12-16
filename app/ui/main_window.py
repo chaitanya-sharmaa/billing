@@ -11,19 +11,23 @@ from typing import List, Optional
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QApplication,
     QComboBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenu,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
     QSpinBox,
     QStatusBar,
     QTabWidget,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -194,11 +198,15 @@ class MainWindow(QMainWindow):
         self.cmb_month.currentIndexChanged.connect(self._on_selector_changed)
         row2.addWidget(self.cmb_month)
 
-        self.sp_year = QSpinBox()
-        self.sp_year.setRange(2020, 2050)
-        self.sp_year.setValue(dt.date.today().year)
-        self.sp_year.valueChanged.connect(self._on_selector_changed)
-        row2.addWidget(self.sp_year)
+        self.cmb_year = QComboBox()
+        cur_year = dt.date.today().year
+        for y in range(cur_year - 1, cur_year + 8):
+            self.cmb_year.addItem(str(y), y)
+        y_idx = self.cmb_year.findData(cur_year)
+        if y_idx >= 0:
+            self.cmb_year.setCurrentIndex(y_idx)
+        self.cmb_year.currentIndexChanged.connect(self._on_selector_changed)
+        row2.addWidget(self.cmb_year)
         row2.addStretch()
         top_outer.addLayout(row2)
 
@@ -255,6 +263,17 @@ class MainWindow(QMainWindow):
         # Keyboard shortcuts
         QShortcut(QKeySequence("Ctrl+S"), self, activated=self._save_current_record)
         QShortcut(QKeySequence("Ctrl+P"), self, activated=lambda: self._print_current("both"))
+        for idx in range(4):
+            QShortcut(
+                QKeySequence(f"Ctrl+{idx + 1}"),
+                self,
+                activated=lambda i=idx: self.tabs.setCurrentIndex(i),
+            )
+            QShortcut(
+                QKeySequence(f"Alt+{idx + 1}"),
+                self,
+                activated=lambda i=idx: self.tabs.setCurrentIndex(i),
+            )
 
     # ==============================================================
     # Loading & Presets
@@ -330,7 +349,7 @@ class MainWindow(QMainWindow):
             return
         veh_id = self.cmb_vehicle.currentData()
         month = self.cmb_month.currentData()
-        year = self.sp_year.value()
+        year = self.cmb_year.currentData() or dt.date.today().year
 
         vehicle = self.db.get_vehicle(veh_id) if veh_id is not None else None
         if vehicle is not None:
@@ -350,7 +369,7 @@ class MainWindow(QMainWindow):
             return
         veh_id = self.cmb_vehicle.currentData()
         month = self.cmb_month.currentData() or dt.date.today().month
-        year = self.sp_year.value()
+        year = self.cmb_year.currentData() or dt.date.today().year
 
         vehicle = self.db.get_vehicle(veh_id) if veh_id is not None else None
         company = self.db.get_company_profile()
@@ -408,7 +427,11 @@ class MainWindow(QMainWindow):
             m_idx = self.cmb_month.findData(record.month)
             if m_idx >= 0:
                 self.cmb_month.setCurrentIndex(m_idx)
-            self.sp_year.setValue(record.year)
+            y_idx = self.cmb_year.findData(record.year)
+            if y_idx < 0:
+                self.cmb_year.addItem(str(record.year), record.year)
+                y_idx = self.cmb_year.findData(record.year)
+            self.cmb_year.setCurrentIndex(y_idx)
             if record.vehicle_preset_id is not None:
                 v_idx = self.cmb_vehicle.findData(record.vehicle_preset_id)
                 if v_idx >= 0:
@@ -612,6 +635,25 @@ class MainWindow(QMainWindow):
         if rec is None:
             return
         self._export_record_pdf_dialog(rec, mode="both")
+
+    def keyPressEvent(self, event) -> None:
+        """Allow bare 1/2/3/4 keys to switch tabs when NOT typing inside an input/table editor."""
+        if (
+            event.modifiers() == Qt.KeyboardModifier.NoModifier
+            and event.key() in (Qt.Key.Key_1, Qt.Key.Key_2, Qt.Key.Key_3, Qt.Key.Key_4)
+        ):
+            fw = QApplication.focusWidget()
+            is_typing = isinstance(
+                fw, (QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit)
+            ) or (
+                fw is not None
+                and self.summary_tab.table.isAncestorOf(fw)
+            )
+            if not is_typing:
+                self.tabs.setCurrentIndex(event.key() - Qt.Key.Key_1)
+                event.accept()
+                return
+        super().keyPressEvent(event)
 
     def closeEvent(self, event) -> None:
         if self._confirm_discard_if_dirty():
