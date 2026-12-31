@@ -8,9 +8,17 @@ A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automati
 
 ## Download Latest Version (`v1.2.1`)
 
-> **[⬇ Download Sai Yatra Cargo Service Billing (Windows ZIP — Always Latest)](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.zip)**
->
-> *Also available:* [Direct EXE](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.exe) · [All Releases & Notes](https://github.com/chaitanya-sharmaa/billing/releases/latest) · [Changelog](CHANGELOG.md)
+<p align="center">
+  <a href="https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.zip">
+    <img src="https://img.shields.io/badge/⬇_Download_for_Windows-Latest_Release_(ZIP)-16a34a?style=for-the-badge&logo=windows&logoColor=white" alt="Download Sai Yatra Cargo Service Billing for Windows" height="44" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.exe">Direct EXE Download</a> ·
+  <a href="https://github.com/chaitanya-sharmaa/billing/releases/latest">Release Notes</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 - **हिंदी में गाइड पढ़ें (Hindi Written Guide with Screenshots):** [docs/USER_GUIDE_HINDI.md](docs/USER_GUIDE_HINDI.md)
 - **हिंदी वीडियो गाइड देखें (Hindi Video Runbook):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
