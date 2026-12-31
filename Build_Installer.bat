@@ -11,9 +11,8 @@ if not exist ".venv\Scripts\pip.exe" python -m venv .venv
   --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.QtPdf ^
   --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtSvg ^
   --exclude-module PySide6.QtWebEngineCore main.py || goto :fail
-rem Drop software OpenGL (~20 MB) and Qt translations - not needed for this app
-del /q "dist\SaiYatraCargoBilling\_internal\PySide6\opengl32sw.dll" 2>nul
-rmdir /s /q "dist\SaiYatraCargoBilling\_internal\PySide6\translations" 2>nul
+rem Trim unused Qt DLLs, plugins, and translations (~25 MB uncompressed)
+powershell -NoProfile -ExecutionPolicy Bypass -File "tools\trim_dist.ps1" || goto :fail
 
 set ISCC=
 if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"

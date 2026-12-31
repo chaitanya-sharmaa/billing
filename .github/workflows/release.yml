@@ -58,8 +58,7 @@ jobs:
             --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.QtPdf `
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtSvg `
             --exclude-module PySide6.QtWebEngineCore main.py
-          Remove-Item "dist\SaiYatraCargoBilling\_internal\PySide6\opengl32sw.dll" -Force -ErrorAction SilentlyContinue
-          Remove-Item "dist\SaiYatraCargoBilling\_internal\PySide6\translations" -Recurse -Force -ErrorAction SilentlyContinue
+          pwsh -NoProfile -File tools\trim_dist.ps1
 
       - name: Install Inno Setup 6
         run: choco install innosetup --yes --no-progress
