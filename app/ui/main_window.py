@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         self._autosave_timer.setInterval(1200)
         self._autosave_timer.timeout.connect(self._auto_save_now)
 
-        self.setWindowTitle("Sai Yatra Cargo Service Billing")
+        self.setWindowTitle(f"Sai Yatra Cargo Service Billing v{APP_VERSION}")
         self.setMinimumSize(800, 560)
         self.resize(1240, 720)
 

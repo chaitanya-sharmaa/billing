@@ -1,6 +1,8 @@
 ; Inno Setup script - Sai Yatra Cargo Service Billing
 #define MyAppName "Sai Yatra Cargo Service Billing"
-#define MyAppVersion "1.2.1"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.2.1"
+#endif
 #define MyAppPublisher "Sai Yatra Cargo Services"
 #define MyAppExeName "SaiYatraCargoBilling.exe"
 

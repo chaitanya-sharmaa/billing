@@ -28,6 +28,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller pillow
 
+      - name: Sync app version with release tag
+        shell: pwsh
+        run: |
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $ver = "${{ github.ref_name }}".TrimStart("v", "V")
+          } else {
+            $content = Get-Content "app\version.py" -Raw
+            if ($content -match 'APP_VERSION\s*=\s*"([^"]+)"') {
+              $ver = $Matches[1]
+            } else {
+              throw "Could not determine version from tag or app/version.py"
+            }
+          }
+          Write-Host "Release / App Version: $ver"
+          $updated = (Get-Content "app\version.py" -Raw) -replace 'APP_VERSION\s*=\s*"[^"]+"', "APP_VERSION = `"$ver`""
+          Set-Content -Path "app\version.py" -Value $updated -NoNewline -Encoding UTF8
+          "APP_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Generate app assets
         run: python tools/make_logo.py
 
@@ -47,8 +65,9 @@ jobs:
         run: choco install innosetup --yes --no-progress
 
       - name: Build Windows installer (Inno Setup)
+        shell: pwsh
         run: |
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\setup.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$env:APP_VERSION" installer\setup.iss
 
       - name: Prepare versioned and latest-alias release assets
         shell: pwsh
