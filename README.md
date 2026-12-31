@@ -6,9 +6,14 @@
 
 A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automatically generate your **Monthly Tax Invoice / Bill**, and **Print or Export to PDF / Excel** in your exact A4 format.
 
+## Download Latest Version (`v1.2.1`)
+
+> **[⬇ Download Sai Yatra Cargo Service Billing (Windows ZIP — Always Latest)](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.zip)**
+>
+> *Also available:* [Direct EXE](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.exe) · [All Releases & Notes](https://github.com/chaitanya-sharmaa/billing/releases/latest) · [Changelog](CHANGELOG.md)
+
 - **हिंदी में गाइड पढ़ें (Hindi Written Guide with Screenshots):** [docs/USER_GUIDE_HINDI.md](docs/USER_GUIDE_HINDI.md)
 - **हिंदी वीडियो गाइड देखें (Hindi Video Runbook):** [docs/SaiYatraCargoBilling_Hindi_Runbook.mp4](docs/SaiYatraCargoBilling_Hindi_Runbook.mp4)
-- **Download Windows Installer (`v1.1.0` `.zip` — Recommended for Chrome/Edge):** [Direct Download ZIP](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip) *(or [Direct EXE](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.exe))* · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -16,12 +21,13 @@ A lightweight Windows desktop app to fill your **Daily Summary Sheet**, automati
 
 No Python or Excel is needed on the target PC.
 
-1. Download **[SaiYatraCargoBilling_Setup_1.1.0.zip](https://github.com/chaitanya-sharmaa/billing/raw/main/releases/SaiYatraCargoBilling_Setup_1.1.0.zip)**, right-click → **Extract All**, and double-click `SaiYatraCargoBilling_Setup_1.1.0.exe`.
+1. Click **[Download Windows ZIP](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.zip)**, right-click → **Extract All**, and double-click the `.exe` installer (or use the [Direct EXE](https://github.com/chaitanya-sharmaa/billing/releases/latest/download/SaiYatraCargoBilling_Setup.exe) link).
    - *If Chrome/Edge warns about the download*, click the arrow / **`...`** next to the download → **Keep → Keep anyway**.
 2. Click **Next → Next → Install → Finish**.
    - *If Windows shows "Windows protected your PC"*, click **More info → Run anyway** (normal for unsigned installers).
    - Tick **Create a desktop shortcut** so you can open it easily from your Desktop.
 3. Open **Sai Yatra Cargo Service Billing** from your Desktop or Start Menu.
+   - *Updates:* When a newer version is published, the app shows an **Update Available** button in the bottom-right corner.
 
 > **Where is your data saved?**
 > All your bills and settings are saved locally in `%LOCALAPPDATA%\SaiYatraCargoBilling\data\billing.db` (kept safe even if you upgrade or reinstall).

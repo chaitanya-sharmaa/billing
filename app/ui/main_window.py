@@ -8,8 +8,8 @@ import re
 from pathlib import Path
 from typing import List, Optional
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QAction, QDesktopServices, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -56,11 +56,14 @@ from app.ui.i18n import UI_TEXT
 from app.ui.presets_tab import PresetsTab
 from app.ui.styles import build_stylesheet
 from app.ui.summary_tab import SummarySheetTab
+from app.updater import check_for_updates_async
 from app.version import APP_VERSION
 
 
 class MainWindow(QMainWindow):
     """Main desktop application window."""
+
+    update_available = Signal(str, str)  # (latest_version, download_url)
 
     def __init__(self, db: BillingDatabase):
         super().__init__()
@@ -84,6 +87,15 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._reload_vehicle_selector()
         self._load_initial_record()
+
+        self.update_available.connect(self._on_update_available)
+        QTimer.singleShot(
+            3000,
+            lambda: check_for_updates_async(
+                APP_VERSION,
+                lambda ver, url: self.update_available.emit(ver, url),
+            ),
+        )
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -219,6 +231,19 @@ class MainWindow(QMainWindow):
             f"v{APP_VERSION}  ·  © 2026 Chaitanya Sharma · Sai Yatra Cargo Services (Personal Use Only)"
         )
         lbl_copy.setStyleSheet("color: #64748b; font-size: 12px; padding-right: 8px;")
+        self._update_url = ""
+        self.btn_update = QPushButton("")
+        self.btn_update.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_update.setStyleSheet(
+            "QPushButton { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; "
+            "border-radius: 4px; padding: 2px 10px; font-size: 12px; font-weight: 700; } "
+            "QPushButton:hover { background-color: #bbf7d0; }"
+        )
+        self.btn_update.setVisible(False)
+        self.btn_update.clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl(self._update_url)) if self._update_url else None
+        )
+        self.status.addPermanentWidget(self.btn_update)
         self.status.addPermanentWidget(lbl_copy)
         self.status.showMessage(f"Database: {self.db.db_path}")
 
@@ -255,6 +280,12 @@ class MainWindow(QMainWindow):
                 self,
                 activated=lambda i=idx: self.tabs.setCurrentIndex(i),
             )
+
+    def _on_update_available(self, latest_ver: str, url: str) -> None:
+        self._update_url = url
+        self.btn_update.setText(f"⬆ New version v{latest_ver} — Download")
+        self.btn_update.setToolTip(f"Open download link for version {latest_ver}")
+        self.btn_update.setVisible(True)
 
     # ==============================================================
     # Loading & Presets

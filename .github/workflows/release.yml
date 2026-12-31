@@ -1,0 +1,75 @@
+name: Build and Publish Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+
+      - name: Generate app assets
+        run: python tools/make_logo.py
+
+      - name: Build Windows executable (PyInstaller)
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onedir `
+            --name SaiYatraCargoBilling --icon assets\app.ico `
+            --add-data "assets;assets" `
+            --exclude-module PIL --exclude-module tkinter --exclude-module unittest --exclude-module pydoc `
+            --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.QtPdf `
+            --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtOpenGL --exclude-module PySide6.QtSvg `
+            --exclude-module PySide6.QtWebEngineCore main.py
+          Remove-Item "dist\SaiYatraCargoBilling\_internal\PySide6\opengl32sw.dll" -Force -ErrorAction SilentlyContinue
+          Remove-Item "dist\SaiYatraCargoBilling\_internal\PySide6\translations" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Install Inno Setup 6
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer (Inno Setup)
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\setup.iss
+
+      - name: Prepare versioned and latest-alias release assets
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "installer_output\SaiYatraCargoBilling_Setup_*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Installer .exe not found in installer_output/" }
+          New-Item -ItemType Directory -Force -Path "release_assets" | Out-Null
+
+          $verZip = "release_assets\$($exe.BaseName).zip"
+          Copy-Item $exe.FullName "release_assets\$($exe.Name)" -Force
+          Compress-Archive -Path $exe.FullName -DestinationPath $verZip -Force
+
+          # Stable names so /releases/latest/download/SaiYatraCargoBilling_Setup.zip always works
+          Copy-Item $exe.FullName "release_assets\SaiYatraCargoBilling_Setup.exe" -Force
+          Copy-Item $verZip "release_assets\SaiYatraCargoBilling_Setup.zip" -Force
+
+          Get-ChildItem "release_assets" | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_assets/*
+          generate_release_notes: true
