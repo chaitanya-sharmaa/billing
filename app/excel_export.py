@@ -286,14 +286,25 @@ def export_to_excel(
     ws2.page_setup.fitToWidth = 1
     ws2.page_setup.fitToHeight = 1
     ws2.sheet_properties.pageSetUpPr.fitToPage = True
+    ws2.page_margins.left = 0.2
+    ws2.page_margins.right = 0.2
+    ws2.page_margins.top = 0.25
+    ws2.page_margins.bottom = 0.25
+    ws2.page_margins.header = 0.1
+    ws2.page_margins.footer = 0.1
 
-    for col, width in {"A": 13, "B": 13, "C": 13, "D": 11, "E": 13, "F": 13, "G": 14}.items():
+    f_sum_title = Font(name="Calibri", size=17, bold=True)
+    f_sum_bold = Font(name="Calibri", size=13, bold=True)
+    f_sum_row = Font(name="Calibri", size=12, bold=True)
+
+    for col, width in {"A": 15, "B": 15, "C": 15, "D": 13, "E": 15, "F": 15, "G": 16}.items():
         ws2.column_dimensions[col].width = width
 
     ws2.merge_cells("A1:G1")
     ws2["A1"] = "SUMMARY SHEET"
-    ws2["A1"].font = Font(name="Calibri", size=13, bold=True)
+    ws2["A1"].font = f_sum_title
     ws2["A1"].alignment = center
+    ws2.row_dimensions[1].height = 24
     for col in range(1, 8):
         ws2.cell(1, col).border = box_border
 
@@ -303,23 +314,25 @@ def export_to_excel(
         ["", "MONTH", format_month_short(record.year, record.month), "", "", "", ""],
     ]
     for idx, mrow in enumerate(meta, start=2):
+        ws2.row_dimensions[idx].height = 20
         for col, val in enumerate(mrow, start=1):
             c = ws2.cell(idx, col, val)
-            c.font = f_bold
+            c.font = f_sum_bold
             c.alignment = center
             c.border = box_border
 
     hdrs = ["DATE", "OPENING KM", "CLOSING KM", "TOTAL K.M.", "OPENING TIME", "CLOSING TIME", "TOTAL HRS"]
     for col, val in enumerate(hdrs, start=1):
         c = ws2.cell(5, col, val)
-        c.font = f_bold
+        c.font = f_sum_bold
         c.alignment = center
         c.border = box_border
-    ws2.row_dimensions[5].height = 28
+    ws2.row_dimensions[5].height = 32
 
     start_row = 6
     for i, row in enumerate(record.summary_rows):
         rr = start_row + i
+        ws2.row_dimensions[rr].height = 19
         ws2.cell(rr, 1, row.date_label)
         ws2.cell(rr, 2, int(row.opening_km) if row.opening_km.isdigit() else row.opening_km)
         ws2.cell(rr, 3, int(row.closing_km) if row.closing_km.isdigit() else row.closing_km)
@@ -328,20 +341,21 @@ def export_to_excel(
         ws2.cell(rr, 6, row.closing_time)
         ws2.cell(rr, 7, row.total_hrs)
         for col in range(1, 8):
-            ws2.cell(rr, col).font = f_small
+            ws2.cell(rr, col).font = f_sum_row
             ws2.cell(rr, col).alignment = center
             ws2.cell(rr, col).border = box_border
 
     totals = compute_summary_totals([row.to_dict() for row in record.summary_rows])
     tot_r = start_row + len(record.summary_rows)
+    ws2.row_dimensions[tot_r].height = 22
     ws2.cell(tot_r, 4, f"=SUM(D{start_row}:D{tot_r - 1})")
     for col in range(1, 8):
-        ws2.cell(tot_r, col).font = f_bold
+        ws2.cell(tot_r, col).font = f_sum_bold
         ws2.cell(tot_r, col).alignment = center
         ws2.cell(tot_r, col).border = box_border
 
-    ws2.cell(tot_r + 2, 1, f"TOTAL DAYS - {totals.working_days}").font = f_bold
-    ws2.cell(tot_r + 2, 6, f"TOTAL K.M - {totals.total_km}").font = f_bold
+    ws2.cell(tot_r + 2, 1, f"TOTAL DAYS - {totals.working_days}").font = f_sum_bold
+    ws2.cell(tot_r + 2, 6, f"TOTAL K.M - {totals.total_km}").font = f_sum_bold
 
     wb.save(str(out))
     return out

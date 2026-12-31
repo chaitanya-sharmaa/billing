@@ -630,32 +630,33 @@ def draw_summary_page(
 
     totals = compute_summary_totals([r.to_dict() for r in record.summary_rows])
 
-    x0 = 65.0
-    x1 = 935.0
-    total_w = x1 - x0  # 870
+    x0 = 20.0
+    x1 = 980.0
+    total_w = x1 - x0  # 960
 
-    # 7 columns summing to 870:
-    widths = [125.0, 125.0, 125.0, 105.0, 125.0, 125.0, 140.0]
+    # 7 columns summing to 960:
+    widths = [142.0, 140.0, 140.0, 112.0, 138.0, 138.0, 150.0]
     xs = [x0]
     for w in widths[:-1]:
         xs.append(xs[-1] + w)
 
-    f_title = _make_font(17, bold=True)
-    f_meta = _make_font(14, bold=True)
-    f_hdr = _make_font(14, bold=True)
-    f_row = _make_font(14, bold=True)
-    f_foot = _make_font(14, bold=True)
+    f_title = _make_font(28, bold=True)
+    f_meta = _make_font(21, bold=True)
+    f_hdr = _make_font(21, bold=True)
+    f_row = _make_font(23, bold=True)
+    f_tot = _make_font(24, bold=True)
+    f_foot = _make_font(23, bold=True)
 
-    table_top = 60.0
+    table_top = 20.0
     y = table_top
 
     # Banner Row: SUMMARY SHEET
-    h_banner = 32.0
+    h_banner = 44.0
     _draw_cell(painter, x0, y, total_w, h_banner, "SUMMARY SHEET", font=f_title)
     y += h_banner
 
     # Metadata 3 rows
-    h_meta = 27.0
+    h_meta = 34.0
     meta_rows = [
         ["", "LOCATION", record.location, "", "VEH CONFIG", record.vehicle_config, ""],
         ["", "VEH NO.", record.vehicle_no, "", "VEH TYPE", record.vehicle_type, ""],
@@ -663,11 +664,11 @@ def draw_summary_page(
     ]
     for mrow in meta_rows:
         for i, val in enumerate(mrow):
-            _draw_cell(painter, xs[i], y, widths[i], h_meta, val, font=f_meta)
+            _draw_cell(painter, xs[i], y, widths[i], h_meta, val, font=f_meta, pad_x=3.0)
         y += h_meta
 
     # Column Headers
-    h_hdr = 44.0
+    h_hdr = 56.0
     headers = [
         "DATE",
         "OPENING\nKM",
@@ -678,12 +679,12 @@ def draw_summary_page(
         "TOTAL HRS",
     ]
     for i, htext in enumerate(headers):
-        _draw_cell(painter, xs[i], y, widths[i], h_hdr, htext, font=f_hdr)
+        _draw_cell(painter, xs[i], y, widths[i], h_hdr, htext, font=f_hdr, pad_x=3.0, pad_y=1.0)
     y += h_hdr
 
     # Daily Rows (28..31 days)
     rows = record.summary_rows
-    h_day = 28.0 if len(rows) <= 30 else 27.0
+    h_day = 33.0 if len(rows) <= 30 else 32.0
     for row in rows:
         vals = [
             row.date_label,
@@ -695,14 +696,14 @@ def draw_summary_page(
             row.total_hrs,
         ]
         for i, val in enumerate(vals):
-            _draw_cell(painter, xs[i], y, widths[i], h_day, val, font=f_row)
+            _draw_cell(painter, xs[i], y, widths[i], h_day, val, font=f_row, pad_x=3.0, pad_y=0.5)
         y += h_day
 
     # Blank separator + Total KM Row
-    h_tot = 30.0
+    h_tot = 40.0
     for i in range(7):
         val = str(totals.total_km) if i == 3 else ""
-        _draw_cell(painter, xs[i], y, widths[i], h_tot, val, font=f_title)
+        _draw_cell(painter, xs[i], y, widths[i], h_tot, val, font=f_tot, pad_x=3.0)
     y += h_tot
 
     # Outer thick border around whole Summary Sheet table
@@ -710,19 +711,19 @@ def draw_summary_page(
     painter.drawRect(QRectF(x0, table_top, total_w, y - table_top))
 
     # --- Footer below table ---
-    fy = y + 26.0
+    fy = y + 20.0
     painter.setPen(Qt.GlobalColor.black)
     painter.setFont(f_foot)
 
     painter.drawText(
-        QRectF(x0 + 10, fy, 260, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
+        QRectF(x0 + 8, fy, 380, 32),
+        int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
         f"TOTAL DAYS -     {totals.working_days}",
     )
 
     painter.drawText(
-        QRectF(x0 + 625, fy, 240, 24),
-        int(Qt.AlignmentFlag.AlignLeft),
+        QRectF(x1 - 360, fy, 352, 32),
+        int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter),
         f"TOTAL K.M -    {totals.total_km}",
     )
 
@@ -731,7 +732,7 @@ def draw_summary_page(
         _draw_signature_image(
             painter,
             company.signature_image_path,
-            QRectF(x0 + 420, fy + 24, 240, 95),
+            QRectF(x0 + 480, fy + 22, 260, 94),
         )
 
     painter.restore()

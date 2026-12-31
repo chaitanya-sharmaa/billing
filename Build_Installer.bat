@@ -25,7 +25,7 @@ if "%ISCC%"=="" (
 )
 "%ISCC%" installer\setup.iss || goto :fail
 echo.
-echo Done. Installer: %cd%\installer_output\SaiYatraCargoBilling_Setup_1.0.0.exe
+echo Done. Installer: %cd%\installer_output\SaiYatraCargoBilling_Setup_1.2.1.exe
 pause
 exit /b 0
 :fail

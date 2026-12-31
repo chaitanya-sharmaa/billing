@@ -11,6 +11,14 @@ git checkout v1.0.0
 
 ---
 
+## v1.2.1 (2026-12-31)
+- **Even Larger A4 Summary Sheet Print Font:** Increased Summary Sheet fonts and table width further (title `28 px` / ~16 pt, meta & headers `21 px` / ~12 pt, daily rows `23 px` / ~13.1 pt, totals `24 px` / ~13.7 pt, footer `23 px` / ~13.1 pt; Excel `17/13/12 pt`) while keeping 28–31 day months cleanly on a single A4 portrait page with signature.
+
+## v1.2.0 (2026-12-31)
+- **Larger A4 Summary Sheet Print Font:** Increased Summary Sheet font sizes and table/row spacing in both Direct Print / Preview / PDF (`app/pdf_printer.py`) and Excel export (`app/excel_export.py`) while keeping 28–31 day months cleanly on a single A4 portrait page.
+- **Simplified Print Controls:** Direct 1-click **See Preview** and **Print Now** buttons (Bill + Summary Sheet).
+- **UI Improvements:** Always open app maximized on every monitor, dynamic Year dropdown (-1 to +7 years), and removed `FS DIFF` / `CALCULATION` lines from Summary Sheet printout and Excel export.
+
 ## v1.1.0 (2026-12-15)
 - **Web App + Free Cloud Sync (`web/`):** Added browser version with Firebase Auth + Firestore cloud sync across PC and phone (hosted free on Cloudflare Pages / GitHub Pages).
 - **Signature & Stamp Support:** Extracted signature/stamp from the original sheet, prints on both Bill and Summary Sheet, with per-bill ON/OFF toggle and default toggle in Settings.
